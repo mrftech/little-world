@@ -17,7 +17,7 @@ Setup verifies Microsoft's SHA512 and extracts .NET SDK **10.0.404** under ignor
 
 The launch file is `artifacts/desktop/win-x64/LittleWorld.exe`. Keep the **entire win-x64 folder** together, including `wwwroot` and the runtime DLLs. The distributable is an unsigned portable ZIP, not an installer. Create it with `pnpm run desktop:package -- -Version desktop-v0.1.0-preview` after building. The archive `LittleWorld-desktop-v0.1.0-preview-win-x64.zip` and SHA-256 file are written under ignored `artifacts/release`.
 
-The GitHub Actions workflow `.github/workflows/desktop-release.yml` runs on manual dispatch for an existing `desktop-v*-preview` tag. It runs the release checks, builds and packages Windows x64, then creates or refreshes a **draft GitHub Release**. It never publishes a release. Publish the draft only after completing the outstanding human review and device acceptance in [public release readiness](../docs/public-release-readiness.md).
+Pushing an existing-format `desktop-v*-preview*` tag starts `.github/workflows/desktop-release.yml`. It runs the release checks, builds and packages Windows x64, then creates or refreshes a **draft GitHub Release**. It never publishes a release. Review the draft and the owner checklist in [public release readiness](../docs/public-release-readiness.md) before publishing.
 
 The native window fills the primary screen without DOM fullscreen or its browser exit overlay. Protection is off at launch. **Let's play**, switching from Parents to Kids, and Pause's **Keep exploring** obtain Windows confirmation before entering play. Failures stay inline; dismissal, focus loss, or route changes cancel pending entry so late replies cannot resume play.
 
