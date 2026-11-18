@@ -6,7 +6,12 @@ internal static class Program
     private static int Main(string[] args)
     {
         var diagnostics = args.Contains("--diagnostics");
-        void Stage(string value) { if (diagnostics) File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "startup-stage.txt"), value); }
+        void Stage(string value)
+        {
+            if (!diagnostics) return;
+            Directory.CreateDirectory(AppDataPaths.Root);
+            File.WriteAllText(Path.Combine(AppDataPaths.Root, "startup-stage.txt"), value);
+        }
         try
         {
             Stage("Program entered");
@@ -21,7 +26,14 @@ internal static class Program
         }
         catch (Exception error)
         {
-            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "startup-error.txt"), error.ToString());
+            var reportSaved = AppDataPaths.WriteStartupError(error);
+            MessageBox.Show(
+                reportSaved
+                    ? $"LittleWorld could not start. A local error report was saved to:\n{AppDataPaths.Root}"
+                    : "LittleWorld could not start. Restart the app. If the problem continues, visit the LittleWorld releases page for support information.",
+                "LittleWorld",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
             return 1;
         }
     }

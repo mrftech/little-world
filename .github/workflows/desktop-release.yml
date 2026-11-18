@@ -1,0 +1,105 @@
+name: Windows preview release draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build (for example desktop-v0.1.0-preview)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-preview-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - name: Validate release tag
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^desktop-v\d+\.\d+\.\d+-preview(\.\d+)?$') {
+            throw 'Use a tag such as desktop-v0.1.0-preview.'
+          }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+
+      - name: Confirm the selected ref is a tag
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          git show-ref --verify --quiet "refs/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) { throw 'The selected desktop tag does not exist.' }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.6.0
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install target SDK
+        shell: pwsh
+        run: |
+          pnpm run desktop:setup
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned .NET SDK setup failed.' }
+
+      - name: Run release checks
+        shell: pwsh
+        run: |
+          pnpm run lint
+          if ($LASTEXITCODE -ne 0) { throw 'Lint failed.' }
+          pnpm test
+          if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed.' }
+          pnpm run test:e2e:install
+          if ($LASTEXITCODE -ne 0) { throw 'Playwright installation failed.' }
+          pnpm run test:e2e
+          if ($LASTEXITCODE -ne 0) { throw 'Browser tests failed.' }
+          pnpm run desktop:test
+          if ($LASTEXITCODE -ne 0) { throw 'Native policy checks failed.' }
+          pnpm run desktop:build
+          if ($LASTEXITCODE -ne 0) { throw 'Desktop build failed.' }
+          pnpm run desktop:smoke
+          if ($LASTEXITCODE -ne 0) { throw 'WebView2 smoke check failed.' }
+          pnpm run desktop:package -- -Version $env:RELEASE_TAG
+          if ($LASTEXITCODE -ne 0) { throw 'Release packaging failed.' }
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+
+      - name: Create or refresh a draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          $zip = "artifacts/release/LittleWorld-$env:RELEASE_TAG-win-x64.zip"
+          $hash = "$zip.sha256"
+          $readme = 'desktop/INSTALL-README.txt'
+          if (-not (Test-Path $zip) -or -not (Test-Path $hash)) {
+            throw 'Release ZIP or checksum is missing.'
+          }
+          gh release view $env:RELEASE_TAG --json isDraft 2>$null | Out-Null
+          $viewExit = $LASTEXITCODE
+          if ($viewExit -eq 0) {
+            $release = gh release view $env:RELEASE_TAG --json isDraft | ConvertFrom-Json
+            if (-not $release.isDraft) { throw 'Refusing to replace assets on a published release.' }
+            gh release upload $env:RELEASE_TAG $zip $hash $readme --clobber
+          } else {
+            gh release create $env:RELEASE_TAG $zip $hash $readme --draft `
+              --title "LittleWorld Windows $env:RELEASE_TAG" `
+              --notes-file desktop/RELEASE-NOTES.md
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub draft release creation/upload failed.' }

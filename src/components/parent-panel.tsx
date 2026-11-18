@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Maximize, Minimize, RefreshCw, Volume2 } from 'lucide-react'
+import { ArrowUpRight, Maximize, Minimize, RefreshCw, Volume2 } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { usePlay } from '../app/context'
 import { closeDesktop, isDesktopHost } from '../services/desktop'
@@ -16,6 +16,7 @@ import { Dialog } from './ui/dialog'
 import { Field } from './ui/field'
 import { Select } from './ui/select'
 import { SettingsSection } from './ui/settings-section'
+import { Link } from './ui/link'
 import { Slider } from './ui/slider'
 import { Switch } from './ui/switch'
 import { Tabs } from './ui/tabs'
@@ -356,6 +357,22 @@ export function ParentPanel({ onClose }: { onClose: () => void }) {
                     {feedback}
                   </Text>
                 </SettingsSection>
+                {!native && (
+                  <SettingsSection title="Windows app">
+                    <Text variant="support">
+                      Check the release page for a Windows download, version notes and
+                      installation steps.
+                    </Text>
+                    <Link
+                      className="desktop-download-link"
+                      href="https://github.com/mrftech/little-world/releases"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Windows downloads <ArrowUpRight size={17} aria-hidden="true" />
+                    </Link>
+                  </SettingsSection>
+                )}
               </>
             ),
           },

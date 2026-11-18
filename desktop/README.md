@@ -1,4 +1,4 @@
-# LittleWorld Windows prototype
+# LittleWorld for Windows
 
 This optional Windows x64 app wraps the same React playground in WebView2. Entering **Kid Mode** automatically enables native handling for both Windows keys, F1–F24, Caps/Num/Scroll Lock, standalone modifiers, Pause/Break, Print Screen, Context Menu, and delivered browser/media/launch keys. There is no separate Kid Mode switch. Letters, numbers, punctuation and navigation keep the existing bounded React input handling. Escape cancels a shape move or pauses play; release and press it again from Pause to resume. No backend, database, localhost bridge server, registry change, administrator requirement, or shortcut-specific rules are added.
 
@@ -13,9 +13,11 @@ pnpm run desktop:build
 pnpm run desktop:start
 ```
 
-Setup verifies Microsoft's SHA512 and extracts .NET SDK **10.0.404** under ignored `artifacts/tooling`. It does not install a global SDK. NuGet packages also stay there. The project pins Microsoft.Web.WebView2 **1.0.4314.35**. The published app includes its .NET runtime and requires the Microsoft Edge WebView2 Runtime, already present on this development machine.
+Setup verifies Microsoft's SHA512 and extracts .NET SDK **10.0.404** under ignored `artifacts/tooling`. It does not install a global SDK. NuGet packages also stay there. The project pins Microsoft.Web.WebView2 **1.0.4314.35**. The published app includes its .NET runtime and requires the Microsoft Edge WebView2 Runtime. If it is missing, install the Evergreen Runtime from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
 
-The launch file is `artifacts/desktop/win-x64/LittleWorld.exe`. Keep the **entire win-x64 folder** together, including `wwwroot` and the runtime DLLs. This is an unsigned portable development build, not an installer or public release.
+The launch file is `artifacts/desktop/win-x64/LittleWorld.exe`. Keep the **entire win-x64 folder** together, including `wwwroot` and the runtime DLLs. The distributable is an unsigned portable ZIP, not an installer. Create it with `pnpm run desktop:package -- -Version desktop-v0.1.0-preview` after building. The archive `LittleWorld-desktop-v0.1.0-preview-win-x64.zip` and SHA-256 file are written under ignored `artifacts/release`.
+
+The GitHub Actions workflow `.github/workflows/desktop-release.yml` runs on manual dispatch for an existing `desktop-v*-preview` tag. It runs the release checks, builds and packages Windows x64, then creates or refreshes a **draft GitHub Release**. It never publishes a release. Publish the draft only after completing the outstanding human review and device acceptance in [public release readiness](../docs/public-release-readiness.md).
 
 The native window fills the primary screen without DOM fullscreen or its browser exit overlay. Protection is off at launch. **Let's play**, switching from Parents to Kids, and Pause's **Keep exploring** obtain Windows confirmation before entering play. Failures stay inline; dismissal, focus loss, or route changes cancel pending entry so late replies cannot resume play.
 
@@ -46,7 +48,7 @@ The app can start with optional local diagnostics:
 pnpm run desktop:start -- --diagnostics
 ```
 
-This writes `diagnostics.json` beside the executable: process ID, capture time, guard status, three lock states, hook-registration count and aggregate counters (including function-key downs observed/suppressed while foreground), plus a small `startup-stage.txt` marker. It records no typed text, individual key identities, or network telemetry. A zero function-key count cannot distinguish a key consumed by an earlier hook from a key never pressed. Play messages carry only `GuardedKey` and an increasing sequence. These files describe that diagnostic run and may remain after closure; normal launches do not write them. A startup failure writes `startup-error.txt` locally.
+This writes `diagnostics.json` under `%LOCALAPPDATA%\LittleWorld\Windows`: process ID, capture time, guard status, three lock states, hook-registration count and aggregate counters (including function-key downs observed/suppressed while foreground), plus a small `startup-stage.txt` marker. It records no typed text, individual key identities, or network telemetry. A zero function-key count cannot distinguish a key consumed by an earlier hook from a key never pressed. Play messages carry only `GuardedKey` and an increasing sequence. These files describe that diagnostic run and may remain after closure; normal launches do not write them. Startup failures write `startup-error.txt` to the same user data folder. The app does not write settings or diagnostics beside its executable.
 
 **Physical-keyboard acceptance remains required for the expanded key set.** The user reported the original Num Lock prototype working. The Windows Computer Use helper could not initialize during that implementation; the supported WebView2 browser connection tested the host instead. Automated policy and DOM tests do not certify Windows shell suppression or physical LEDs. Perform this acceptance run:
 

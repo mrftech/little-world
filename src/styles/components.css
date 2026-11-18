@@ -264,6 +264,14 @@
   padding-top: 6px;
   margin-bottom: 2px;
 }
+.desktop-download-link {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .settings-section .setting-row {
   padding-block: 18px;
 }

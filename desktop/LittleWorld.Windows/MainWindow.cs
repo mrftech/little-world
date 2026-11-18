@@ -20,7 +20,7 @@ internal sealed class MainWindow : Form
     internal MainWindow(bool recordDiagnostics)
     {
         diagnostics = recordDiagnostics;
-        Text = "LittleWorld — Windows prototype";
+        Text = "LittleWorld — Windows preview";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         Bounds = Screen.PrimaryScreen?.Bounds ?? new Rectangle(0, 0, 1280, 800);
@@ -47,7 +47,7 @@ internal sealed class MainWindow : Form
                     if (!path.StartsWith(assets + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || !File.Exists(path)) throw new IOException("Bundled play assets are incomplete.");
                     bundled.Add("/" + asset.GetProperty("url").GetString(), path);
                 }
-            var profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LittleWorld", "WindowsPrototype");
+            var profile = Path.Combine(AppDataPaths.Root, "WindowsPrototype");
             var environment = await CoreWebView2Environment.CreateAsync(null, profile);
             await view.EnsureCoreWebView2Async(environment);
             var core = view.CoreWebView2;
@@ -97,9 +97,18 @@ internal sealed class MainWindow : Form
         catch (Exception error)
         {
             guard?.SetActive(false);
-            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "startup-error.txt"), error.ToString());
+            AppDataPaths.WriteStartupError(error);
             Controls.Clear();
-            Controls.Add(new Label { Text = "LittleWorld could not start. Build the Windows app again and check the WebView2 runtime.\n\nPress Alt+F4 to close.", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.FromArgb(48, 73, 56), Font = new Font("Segoe UI", 18) });
+            var message = new Label
+            {
+                Text = "LittleWorld could not start. Check that the app folder is complete and the Microsoft Edge WebView2 Runtime is installed.\n\nPress Alt+F4 to close.",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.FromArgb(48, 73, 56),
+                Font = new Font("Segoe UI", 18),
+                Padding = new Padding(48),
+            };
+            Controls.Add(message);
         }
     }
 
@@ -177,7 +186,7 @@ internal sealed class MainWindow : Form
         var json = JsonSerializer.Serialize(state);
         if (requestId != 0 || json != lastState) { view.CoreWebView2.PostWebMessageAsJson(json); lastState = json; }
         if (diagnostics)
-            File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "diagnostics.json"), JsonSerializer.Serialize(new {
+            File.WriteAllText(Path.Combine(AppDataPaths.Root, "diagnostics.json"), JsonSerializer.Serialize(new {
                 processId = Environment.ProcessId, recordedAtUtc = DateTimeOffset.UtcNow,
                 state, playing, foreground = NativeMethods.GetForegroundWindow() == Handle,
                 nativeDownCount = guard?.DownCount ?? 0, nativePulseCount = guard?.PulseCount ?? 0,

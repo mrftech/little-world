@@ -38,6 +38,8 @@ Parents uses grouped settings, keyboard-accessible Settings/Guide tabs and expan
 
 An optional [Windows desktop prototype](desktop/README.md) wraps the same frontend with WebView2. Entering **Kid Mode** automatically enables and awaits Windows protection for function/lock/modifier and other delivered system keys; there is no separate switch. Ordinary typing/navigation retains the existing play handling, and Escape still cancels a shape move or pauses; release and press it again to resume. Run `pnpm run desktop:setup`, `pnpm run desktop:build`, then `pnpm run desktop:start`. Protection starts after explicit play entry and releases while paused or in Parents. Expanded physical-keyboard acceptance is still pending; this native guard does not run in the website/PWA.
 
+Windows packaging and the draft-only GitHub release workflow are described in the [public release readiness checklist](docs/public-release-readiness.md). The current Windows build is not yet published for public download.
+
 Typography uses locally bundled **Nunito 700–800** headings and **Andika 7.000** reading/controls (the modified Latin subsets are named LittleWorld Reading). `Text`, `Heading`, and the shared controls consume semantic type roles from `src/styles/typography.css`. Fonts and license notices are precached for offline play; there are no runtime font-CDN requests. See the [typography research and implementation](docs/typography-research-and-system.md).
 
 Icon/text controls use the shared `ControlLabel` component to align icons to visible capital letters rather than the font's extra line-box space. Native CSS text-box trimming has a font-metric fallback for older browsers; neither path uses per-button icon offsets.
@@ -57,7 +59,7 @@ The browser tests use the built Cloudflare preview, desktop and touch viewports,
 
 ## Deployment and content
 
-`pnpm run deploy` builds and targets **Cloudflare Workers Assets** using the generated Wrangler configuration. It requires your Cloudflare account/project access. No custom Worker request handler or database bindings are configured. No hosted deployment has been created in this task.
+`pnpm run deploy` builds and targets **Cloudflare Workers Assets** using the generated Wrangler configuration. It requires the intended Cloudflare account access. No custom Worker request handler or database bindings are configured. Confirm the production account and hostname with the release owner before deployment; they are not tracked in this repository.
 
 Illustrations and sound effects are local, original source assets. Animal name recordings are local Windows SAPI prototype speech followed by synthesized animal imitations. They are functional prototype media; listening review and speech redistribution-rights review remain before a public release. See the [asset inventory](docs/asset-inventory.md). The app uses no browser/cloud speech API.
 
