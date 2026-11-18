@@ -15,6 +15,9 @@ export default defineConfig({
     { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1365, height: 900 } } },
     {
       name: 'touch',
+      // The desktop project runs the complete suite. Re-run only viewport and
+      // input cases that gain coverage from mobile/touch emulation.
+      grep: /phone mode control stays visible|all worlds fill the viewport|native fullscreen, legacy iOS|native touch taps cancel|shared custom controls support pointer|native touch produces exactly one response/,
       use: {
         browserName: 'chromium',
         viewport: { width: 360, height: 640 },

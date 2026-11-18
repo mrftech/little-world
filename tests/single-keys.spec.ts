@@ -111,11 +111,15 @@ test('single keys work across worlds and focused controls; pause and parent UI r
 
   const dock = page.getByRole('navigation', { name: 'Play worlds' })
   await dock.getByRole('button', { name: 'Animal Discovery', exact: true }).click()
-  const cow = page.getByRole('button', { name: 'Say hello to Cow', exact: true })
+  const cow = page.getByRole('button', { name: 'Cow says moo!', exact: true })
   await page.clock.runFor(500)
   await cow.focus()
   expect(await dispatchKey(cow, 'Pause')).toEqual({ down: true, up: true })
-  await expect(page.getByText('Moo!', { exact: true })).toBeVisible()
+  await expect(
+    page
+      .getByRole('group', { name: 'Animal Discovery play area' })
+      .getByText('Cow says moo!', { exact: true }),
+  ).toBeVisible()
   await dock.getByRole('button', { name: 'Shape Playground', exact: true }).click()
   const shapes = page.getByRole('group', { name: 'Shape Playground play area' })
   await page.clock.runFor(500)

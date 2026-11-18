@@ -48,9 +48,13 @@ test('start guard, deterministic keyboard play, flooding, and fresh world state'
 
 test('all animals respond visually and every bundled audio clip decodes', async ({ page }) => {
   await startWorld(page, 'animals')
-  await page.getByRole('button', { name: 'Say hello to Cow', exact: true }).click()
-  await expect(page.getByText('Moo!', { exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: /Say hello to/ })).toHaveCount(6)
+  await page.getByRole('button', { name: 'Cow says moo!', exact: true }).click()
+  await expect(
+    page
+      .getByRole('group', { name: 'Animal Discovery play area' })
+      .getByText('Cow says moo!', { exact: true }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: / says / })).toHaveCount(6)
   const durations = await page.evaluate(async () => {
     const context = new AudioContext()
     try {
@@ -77,7 +81,7 @@ test('shapes support keyboard movement, cancel, and pointer select-then-place', 
 }) => {
   await startWorld(page, 'shapes')
   await page.getByRole('button', { name: 'Add circle', exact: true }).click()
-  const shape = page.getByRole('button', { name: 'circle 1', exact: true })
+  const shape = page.getByRole('button', { name: 'Circle shape 1', exact: true })
   const initial = await shape.getAttribute('style')
   await shape.press('Enter')
   await expect(shape).toHaveAttribute('aria-pressed', 'true')
@@ -234,8 +238,12 @@ test('offline preparation supports cold offline deep links and every world', asy
       return fonts.map((faces) => faces.length)
     }),
   ).toEqual([1, 1, 1])
-  await offlinePage.getByRole('button', { name: 'Say hello to Dog', exact: true }).click()
-  await expect(offlinePage.getByText('Woof!', { exact: true })).toBeVisible()
+  await offlinePage.getByRole('button', { name: 'Dog says woof!', exact: true }).click()
+  await expect(
+    offlinePage
+      .getByRole('group', { name: 'Animal Discovery play area' })
+      .getByText('Dog says woof!', { exact: true }),
+  ).toBeVisible()
   for (const title of ['Magic Garden', 'Shape Playground']) {
     await offlinePage.getByRole('button', { name: 'Choose another world' }).click()
     await offlinePage.getByRole('button', { name: new RegExp(title) }).click()
@@ -281,7 +289,7 @@ test('production privacy and headers: no external runtime requests', async ({ pa
   expect(headers['x-content-type-options']).toBe('nosniff')
   await page.getByRole('button', { name: "Let's play" }).click()
   await page.getByRole('button', { name: /Animal Discovery/ }).click()
-  await page.getByRole('button', { name: 'Say hello to Cow', exact: true }).click()
+  await page.getByRole('button', { name: 'Cow says moo!', exact: true }).click()
   expect(external).toEqual([])
 })
 

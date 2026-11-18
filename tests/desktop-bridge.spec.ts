@@ -316,7 +316,7 @@ test('native Kid Mode retains shape movement, focused controls and contextual Es
   await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
   await page.clock.runFor(250)
   await page.getByRole('button', { name: 'Add circle', exact: true }).click()
-  const shape = page.getByRole('button', { name: 'circle 1', exact: true })
+  const shape = page.getByRole('button', { name: 'Circle shape 1', exact: true })
   const initial = await shape.getAttribute('style')
   await page.clock.runFor(250)
   await shape.press('Enter')

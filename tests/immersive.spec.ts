@@ -17,7 +17,7 @@ test('phone mode control stays visible without covering the shape palette', asyn
     const bounds = await mode.boundingBox()
     expect(bounds?.height).toBeGreaterThanOrEqual(48)
     expect(bounds?.y).toBeLessThan(30)
-    for (const name of ['Add circle', 'Add square', 'Add triangle', 'Clear shapes']) {
+    for (const name of ['Add circle', 'Add square', 'Add triangle', 'Clear scene']) {
       const control = page.getByRole('button', { name, exact: true })
       expect(
         await control.evaluate((element) => {
@@ -110,7 +110,7 @@ test('all worlds fill the viewport without page chrome, including denied fullscr
         .all())
         await expect(control).toBeInViewport()
       if (id === 'animals') {
-        for (const animal of await page.getByRole('button', { name: /Say hello to/ }).all())
+        for (const animal of await page.getByRole('button', { name: / says / }).all())
           await expect(animal).toBeInViewport()
       }
       if (id === 'garden') {
