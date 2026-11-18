@@ -1,0 +1,72 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  DEFAULTS,
+  loadPreferences,
+  PREFERENCE_KEY,
+  resetPreferences,
+  savePreferences,
+  validatePreferences,
+} from './preferences'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
+describe('local preferences boundary', () => {
+  it('keeps valid fields and defaults malformed fields independently', () => {
+    expect(
+      validatePreferences({
+        schemaVersion: 1,
+        muted: true,
+        volume: Infinity,
+        reducedMotion: 'true',
+        reminderMinutes: '10',
+        secret: 'discard',
+      }),
+    ).toEqual({ ...DEFAULTS, muted: true })
+    expect(
+      validatePreferences({
+        schemaVersion: 1,
+        muted: false,
+        volume: 0.5,
+        reducedMotion: true,
+        reminderMinutes: 15,
+      }),
+    ).toEqual({ ...DEFAULTS, volume: 0.5, reducedMotion: true, reminderMinutes: 15 })
+  })
+  it('tolerates broken JSON, oversized records, and unknown schemas without overwriting them', () => {
+    for (const raw of [
+      '{broken',
+      'x'.repeat(3000),
+      JSON.stringify({ schemaVersion: 2, volume: 0.4 }),
+    ]) {
+      localStorage.setItem(PREFERENCE_KEY, raw)
+      expect(loadPreferences().value).toEqual(DEFAULTS)
+      expect(localStorage.getItem(PREFERENCE_KEY)).toBe(raw)
+    }
+  })
+  it('saves only the supported schema and removes just preferences on reset', () => {
+    localStorage.setItem('other-app', 'keep')
+    expect(savePreferences({ ...DEFAULTS, muted: true })).toBe(true)
+    expect(loadPreferences().value.muted).toBe(true)
+    expect(resetPreferences()).toBe(true)
+    expect(localStorage.getItem(PREFERENCE_KEY)).toBeNull()
+    expect(localStorage.getItem('other-app')).toBe('keep')
+  })
+  it('stays usable when browser storage is denied', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => {
+        throw new Error('denied')
+      },
+      setItem: () => {
+        throw new Error('denied')
+      },
+      removeItem: () => {
+        throw new Error('denied')
+      },
+    })
+    expect(loadPreferences()).toEqual({ value: DEFAULTS, persistent: false })
+    expect(savePreferences(DEFAULTS)).toBe(false)
+    expect(resetPreferences()).toBe(false)
+  })
+})

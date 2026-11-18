@@ -1,0 +1,164 @@
+import { registerSW } from 'virtual:pwa-register'
+import { isDesktopHost } from './desktop'
+export type OfflineState = 'preparing' | 'ready' | 'failed' | 'unsupported'
+type Snapshot = { state: OfflineState; updateReady: boolean }
+let snapshot: Snapshot = {
+  state: isDesktopHost() ? 'ready' : import.meta.env.DEV ? 'unsupported' : 'preparing',
+  updateReady: false,
+}
+const listeners = new Set<() => void>()
+let registration: ServiceWorkerRegistration | undefined
+let started = false
+let preparationDeadline: ReturnType<typeof setTimeout> | undefined
+type Asset = { url: string; revision: string | null }
+function isAsset(value: unknown): value is Asset {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    !('url' in value) ||
+    typeof value.url !== 'string' ||
+    !('revision' in value)
+  )
+    return false
+  return (
+    !value.url.includes('..') &&
+    !value.url.startsWith('/') &&
+    /^[\w./-]+\.(html|js|css|mp3|svg|png|webmanifest|woff2|txt|json)$/.test(value.url) &&
+    (value.revision === null ||
+      (typeof value.revision === 'string' && /^[a-f0-9]{32}$/.test(value.revision)))
+  )
+}
+async function readInventory(): Promise<Asset[]> {
+  const response = await fetch('/offline-assets.json')
+  if (!response.ok) throw new Error('Inventory unavailable')
+  const inventory: unknown = await response.json()
+  if (
+    !inventory ||
+    typeof inventory !== 'object' ||
+    !('version' in inventory) ||
+    inventory.version !== __BUILD_ID__ ||
+    !('files' in inventory) ||
+    !Array.isArray(inventory.files) ||
+    !inventory.files.every(isAsset)
+  )
+    throw new Error('Inventory invalid')
+  return inventory.files
+}
+function publish(next: Partial<Snapshot>) {
+  snapshot = { ...snapshot, ...next }
+  if (snapshot.state !== 'preparing') clearTimeout(preparationDeadline)
+  listeners.forEach((listener) => listener())
+}
+function beginPreparation() {
+  clearTimeout(preparationDeadline)
+  publish({ state: 'preparing' })
+  preparationDeadline = setTimeout(() => {
+    if (snapshot.state === 'preparing') publish({ state: 'failed' })
+  }, 20000)
+}
+export function subscribeOffline(listener: () => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+export function getOfflineSnapshot() {
+  return snapshot
+}
+
+export async function verifyOffline() {
+  if (isDesktopHost()) {
+    publish({ state: 'ready' })
+    return
+  }
+  if (import.meta.env.DEV || !('serviceWorker' in navigator) || !('caches' in window)) {
+    publish({ state: 'unsupported' })
+    return
+  }
+  if (!navigator.serviceWorker.controller) {
+    publish({ state: 'preparing' })
+    return
+  }
+  try {
+    const files = await readInventory()
+    const names = (await caches.keys()).filter((name) => name.startsWith('workbox-precache'))
+    const cachedPaths = new Set<string>()
+    for (const name of names) {
+      const cache = await caches.open(name)
+      for (const request of await cache.keys()) {
+        const url = new URL(request.url)
+        if (url.origin === location.origin) {
+          const cached = await cache.match(request)
+          if (cached?.ok)
+            cachedPaths.add(`${url.pathname}:${url.searchParams.get('__WB_REVISION__') ?? ''}`)
+        }
+      }
+    }
+    if (!files.every((file) => cachedPaths.has(`/${file.url}:${file.revision ?? ''}`)))
+      throw new Error('Incomplete cache')
+    publish({ state: 'ready' })
+  } catch {
+    publish({ state: 'failed' })
+  }
+}
+export function startOffline() {
+  if (isDesktopHost()) return
+  if (started) return
+  started = true
+  if (import.meta.env.DEV || !('serviceWorker' in navigator)) {
+    publish({ state: 'unsupported' })
+    return
+  }
+  beginPreparation()
+  registerSW({
+    immediate: true,
+    onNeedRefresh: () => publish({ updateReady: true }),
+    onOfflineReady: () => {
+      void verifyOffline()
+    },
+    onRegisteredSW: (_, value) => {
+      registration = value
+      const watchInstall = () => {
+        const worker = value?.installing
+        worker?.addEventListener('statechange', () => {
+          if (worker.state === 'redundant' && !value?.active) publish({ state: 'failed' })
+        })
+      }
+      value?.addEventListener('updatefound', watchInstall)
+      watchInstall()
+      void verifyOffline()
+    },
+    onRegisterError: () => publish({ state: 'failed' }),
+  })
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    void verifyOffline()
+  })
+  window.addEventListener('offline', () => {
+    if (snapshot.state === 'preparing') publish({ state: 'failed' })
+  })
+}
+export async function retryOffline() {
+  beginPreparation()
+  try {
+    if (
+      !registration ||
+      (!registration.active && !registration.installing && !registration.waiting)
+    ) {
+      registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' })
+    } else {
+      await registration.update()
+    }
+    if (navigator.serviceWorker.controller && navigator.onLine) {
+      const files = await readInventory()
+      await Promise.all(
+        files.map(async (file) => {
+          const response = await fetch(`/${file.url}`)
+          if (!response.ok) throw new Error('Asset unavailable')
+        }),
+      )
+    }
+    await verifyOffline()
+  } catch {
+    publish({ state: 'failed' })
+  }
+}

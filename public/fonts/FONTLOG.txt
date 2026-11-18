@@ -1,0 +1,6 @@
+LittleWorld web subsets, 17 November 2026.
+Andika 7.000 derivatives renamed LittleWorld Reading to respect Reserved Font Names.
+Nunito from the pinned author commit is limited to weights 700–800.
+Latin, combining marks, punctuation and selected symbols retained with HarfBuzz layout closure and hinting.
+Original authorship and licenses retained. No author endorsement is implied.
+Regenerate with pnpm run fonts:build; see scripts/build-fonts.mjs and manifest.json.

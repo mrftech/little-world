@@ -1,0 +1,57 @@
+# Sources and evidence
+
+Checked 17 November 2026. These references support feasibility and platform constraints; they do not prove that an unimplemented app meets its requirements.
+
+## User-supplied research
+
+The attached “Research: A toddler-safe, cross-platform Play & Learn playground” is preserved in [source-research.md](../research/source-research.md). Its eight-world vision, three modes, four-world first release, competitor comparisons, and developmental discussion are background input. The initial implementation narrowed that proposal; the approved Rhythm Room addition restores four focused worlds in Explore Mode.
+
+The pasted research contains abbreviated citations, image proxy URLs, and broad educational claims. Those competitor and developmental claims were not independently re-audited for this blueprint. Do not use those image URLs as licensed production assets, reuse competitor designs as artwork, or represent the learning hypotheses as measured outcomes. No clinical, legal, or compliance conclusion is made here.
+
+## Official technical references
+
+| Source                                                                                                                                                                    | What it supports                                                                             | Blueprint consequence                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [React Router changelog](https://reactrouter.com/changelog)                                                                                                               | Published v8 releases, including 8.5.0 dated 19 October 2026                                 | v8 is a viable requested major; implementation still locks compatible versions                       |
+| [React Router modes](https://reactrouter.com/start/modes)                                                                                                                 | Declarative routing and the additional Data/Framework capabilities                           | Use Declarative Mode for the small SPA                                                               |
+| [React Router v8 upgrade guide](https://reactrouter.com/upgrading/v7)                                                                                                     | v8 minimums: Node 22.22+, React/React DOM 19.2.7+; import migration                          | Use compatible versions and v8 package/import conventions                                            |
+| [Vite getting started](https://vite.dev/guide/)                                                                                                                           | Build/runtime prerequisites and React TypeScript project support                             | Verify chosen Node and plugin combination at implementation                                          |
+| [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/)                                                                                          | Static/SPAs and Workers integration; stable/beta distinction                                 | Retain requested tooling without adding server features                                              |
+| [Cloudflare Vite tutorial](https://developers.cloudflare.com/workers/vite-plugin/tutorial/)                                                                               | Frontend-only configuration before an API is added; generated deployment configuration       | No custom Worker `main`; use generated asset output                                                  |
+| [Cloudflare SPA routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/)                                                        | Static navigation fallback                                                                   | Direct play links need host routing as well as client routes                                         |
+| [Cloudflare static headers](https://developers.cloudflare.com/workers/static-assets/headers/)                                                                             | `_headers` handling for static responses                                                     | Verify production headers without adding a handler                                                   |
+| [shadcn/ui Vite installation](https://ui.shadcn.com/docs/installation/vite)                                                                                               | Vite, TypeScript aliases, Tailwind Vite integration                                          | Selected UI primitives fit the requested stack                                                       |
+| [Vite PWA precache](https://vite-pwa-org.netlify.app/guide/service-worker-precache)                                                                                       | Manifest-driven download of offline resources                                                | Explicitly include all core media and chunks                                                         |
+| [Vite PWA prompt updates](https://vite-pwa-org.netlify.app/guide/prompt-for-update)                                                                                       | Revisioned precache and prompt-style update lifecycle                                        | Avoid automatic active-play reloads                                                                  |
+| [MDN Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events)                                                                                     | Shared pointer input model and capture/cancellation                                          | One mouse/touch/pen input path                                                                       |
+| [MDN autoplay](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)                                                                                        | Browser restrictions on programmatic media/audio start                                       | Explicit Start/Resume; silent fallback                                                               |
+| [MDN Fullscreen API](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API)                                                                                     | Fullscreen capability, permissions, and exit behavior                                        | Optional presentation enhancement                                                                    |
+| [Keyboard Lock specification](https://wicg.github.io/keyboard-lock/), [Chrome Keyboard Lock guide](https://developer.chrome.com/docs/capabilities/web-apis/keyboard-lock) | Capturing available keys in fullscreen; browser-owned emergency exit; capability constraints | Optional enhancement with cleanup and fallback; preserve contextual Escape; avoid device-lock claims |
+| [MDN reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)                                                                      | Detecting a user request for reduced motion                                                  | Honor OS preference and allow additional reduction                                                   |
+| [W3C target-size minimum](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)                                                                           | WCAG 2.2 target-size criterion and its exceptions                                            | Product's larger target sizes remain a design choice                                                 |
+
+## Official caregiver setup references
+
+Launch-aware display behavior follows the [Web App Manifest display modes specification](https://www.w3.org/TR/appmanifest/#display-modes): installed/native window modes are distinct from element fullscreen. Respect them at activation, retain standalone and both orientations, and keep an explicit parent fullscreen action.
+
+| Source                                                                                                | Verified scope                                                                     | Product boundary                                                           |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [Apple Guided Access](https://support.apple.com/en-us/111795)                                         | Restricts an iPhone/iPad to a single app through caregiver setup                   | Offer help; do not claim the PWA enabled or verified it                    |
+| [Android screen pinning](https://support.google.com/android/answer/9455138)                           | Pin/unpin workflow and device/version differences                                  | Caregiver configures the device and unpin protection                       |
+| [Microsoft Assigned Access](https://learn.microsoft.com/en-us/windows/configuration/assigned-access/) | Windows kiosk/restricted experience with supported editions and setup requirements | Keep setup outside the browser; verify the target configuration physically |
+
+Essential limitations must also appear in bundled local help so caregivers are not required to open these websites during offline play. Exact OS setup steps should be rechecked when that help is implemented.
+
+## Evidence classification
+
+| Statement class                                                          | Status                                                             |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| User priorities: simple MVP, no DB/backend, requested stack              | Explicit user request                                              |
+| Four worlds, English, Explore Mode, Parents hold, performance caps      | Proposed design decisions, including the approved Rhythm Room addition |
+| Router v8 availability and browser/hosting capability                    | Checked in the official references above                           |
+| Cloudflare + PWA plugin build compatibility                              | Not tested; M1/M4 integration evidence required                    |
+| Actual input latency, sound comfort, offline behavior, access control UX | Not tested; release evidence required                              |
+| OS containment of a configured device                                    | Not tested; external setup and physical-device validation required |
+| Educational effectiveness                                                | Hypothesis; no validated outcome claim                             |
+
+No source is evidence that the current repository contains a running product.

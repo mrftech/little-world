@@ -1,0 +1,58 @@
+{
+  "sources": [
+    {
+      "file": "Andika-7.000.zip",
+      "url": "https://software.sil.org/downloads/r/andika/Andika-7.000.zip",
+      "sha256": "88ba6ea41ef4a8e5214b090df8fa2983be1babe4843efaa99cdb6078b0e2c070"
+    },
+    {
+      "file": "Nunito.ttf",
+      "url": "https://raw.githubusercontent.com/googlefonts/nunito/8c6a9bb9732545b9ed53f29ec5e1ab0ff53c4e6f/fonts/variable/Nunito%5Bwght%5D.ttf",
+      "sha256": "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207"
+    },
+    {
+      "file": "Nunito-OFL.txt",
+      "url": "https://raw.githubusercontent.com/googlefonts/nunito/8c6a9bb9732545b9ed53f29ec5e1ab0ff53c4e6f/OFL.txt",
+      "sha256": "580df76c95a1ec5ab878ceb25bb3d85c6a076804e9c970c8c6972aea775fdf65"
+    }
+  ],
+  "unicodeRanges": [
+    "U+20-24f",
+    "U+300-36f",
+    "U+2000-206f",
+    "U+20a0-20cf",
+    "U+2100-214f",
+    "U+2190-2199",
+    "U+2212-2212",
+    "U+25cc-25cc"
+  ],
+  "fonts": [
+    {
+      "file": "littleworld-reading-regular-latin.woff2",
+      "family": "LittleWorld Reading",
+      "sourceFamily": "Andika",
+      "version": "7.000",
+      "weight": "400",
+      "bytes": 56764,
+      "sha256": "93d24502ea7bb71a5a3e149641ee74c1799d9015c495274938a77324d645c851"
+    },
+    {
+      "file": "littleworld-reading-bold-latin.woff2",
+      "family": "LittleWorld Reading",
+      "sourceFamily": "Andika",
+      "version": "7.000",
+      "weight": "700",
+      "bytes": 57548,
+      "sha256": "7d38c6b5209c9ac3fdbf6d02191072551c5cd3e98759a98374cd5d3d3afad29c"
+    },
+    {
+      "file": "nunito-latin-700-800.woff2",
+      "family": "Nunito",
+      "sourceFamily": "Nunito",
+      "sourceCommit": "8c6a9bb9732545b9ed53f29ec5e1ab0ff53c4e6f",
+      "weight": "700 800",
+      "bytes": 38040,
+      "sha256": "6d7f81865a24891fdce4613e1c4883f990d11d462fb498711d382df0dc80f094"
+    }
+  ]
+}

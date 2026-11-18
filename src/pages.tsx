@@ -1,0 +1,201 @@
+import { useSyncExternalStore } from 'react'
+import {
+  ArrowRight,
+  Flower2,
+  Heart,
+  Leaf,
+  RefreshCw,
+  ShieldCheck,
+  Volume2,
+  VolumeX,
+  WifiOff,
+} from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
+import { usePlay } from './app/context'
+import { GardenArtwork, WorldArtwork } from './components/artwork'
+
+import { Button } from './components/ui/button'
+import { Text, Heading } from './components/ui/typography'
+
+import { isWorldId, WORLDS } from './domain/rules'
+import { getOfflineSnapshot, subscribeOffline } from './services/offline'
+
+import { OfflineBadge } from './components/offline-badge'
+import { KidModeAction } from './components/kid-mode-action'
+
+export function Welcome() {
+  const { ending, endingPrompt } = usePlay()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { updateReady } = useSyncExternalStore(subscribeOffline, getOfflineSnapshot)
+  const begin = () => {
+    const world = location.pathname.split('/')[2]
+    navigate(isWorldId(world) ? `/play/${world}` : '/play')
+  }
+  if (ending)
+    return (
+      <main className="ending-page">
+        <Flower2 size={48} strokeWidth={1.3} />
+        <Heading as="h1">Let's keep wondering.</Heading>
+        <Text>{endingPrompt}</Text>
+      </main>
+    )
+  return (
+    <main id="main-content" className="welcome-page">
+      <section className="hero-section" aria-labelledby="welcome-title">
+        <div className="hero-copy">
+          <Heading as="h1" variant="display" id="welcome-title">
+            Big discoveries.
+            <br />
+            <span>
+              Little hands.
+              <svg viewBox="0 0 420 18" aria-hidden="true">
+                <path d="M3 12Q183-3 415 8M39 16q200-9 342-2" />
+              </svg>
+            </span>
+          </Heading>
+          <Text className="hero-description">
+            A calm little playground to touch, tap, and wonder.
+            <br className="desktop-break" /> No rules to follow. Just room to grow.
+          </Text>
+          <KidModeAction
+            action="start"
+            label="Let's play"
+            size="large"
+            className="start-button"
+            onEntered={begin}
+          />
+          <Text variant="support" className="start-note">
+            <span className="note-dot" /> Made for ages 2–5 <span className="note-divider">·</span>{' '}
+            Best with you nearby
+          </Text>
+        </div>
+        <div className="hero-illustration">
+          <GardenArtwork />
+        </div>
+      </section>
+      <section className="world-preview-section" aria-labelledby="preview-heading">
+        <div className="section-intro">
+          <div>
+            <Heading as="h2" id="preview-heading">
+              Small worlds. Wonderful possibilities.
+            </Heading>
+          </div>
+          <Text>Four gentle ways to explore, at their own pace.</Text>
+        </div>
+        <div className="world-preview-grid">
+          {WORLDS.map((world) => (
+            <article className={`world-preview-card card-${world.color}`} key={world.id}>
+              <div className="preview-art">
+                <WorldArtwork world={world.id} />
+              </div>
+              <div className="preview-copy">
+                <Heading as="h3" variant="action">
+                  {world.title}
+                </Heading>
+                <Text>{world.subtitle}</Text>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <div className="reassurance-strip">
+        <span>
+          <Leaf size={17} /> Calm by design
+        </span>
+        <span>
+          <ShieldCheck size={17} /> No ads or accounts
+        </span>
+        <span>
+          <WifiOff size={17} /> A little world, even offline
+        </span>
+        <span>
+          <Heart size={17} /> Made for exploring together
+        </span>
+      </div>
+      <footer className="site-footer">
+        <Text>Wonder comes naturally. We just make a little room for it.</Text>
+        <OfflineBadge />
+      </footer>
+      <Text variant="support" className="safety-note">
+        Stay nearby. LittleWorld does not lock your device. Find device-safety help in Parents.
+      </Text>
+      {updateReady && (
+        <Text variant="support" className="update-notice">
+          <RefreshCw size={15} /> Update ready. Close all LittleWorld windows, then reopen.
+        </Text>
+      )}
+    </main>
+  )
+}
+
+export function Chooser() {
+  const navigate = useNavigate()
+  return (
+    <main id="main-content" className="chooser-page">
+      <div className="chooser-heading">
+        <Heading as="h1">Where shall we wander?</Heading>
+        <Text>Pick a little world. Make it your own.</Text>
+      </div>
+      <div className="chooser-grid">
+        {WORLDS.map((world) => (
+          <Button
+            variant="plain"
+            key={world.id}
+            className={`chooser-card card-${world.color}`}
+            onClick={() => navigate(`/play/${world.id}`)}
+          >
+            <div className="chooser-art">
+              <WorldArtwork world={world.id} />
+            </div>
+            <div className="chooser-card-copy">
+              <Heading as="h2" variant="action">
+                {world.title}
+              </Heading>
+              <Text>{world.subtitle}</Text>
+              <span className="world-enter" aria-hidden="true">
+                <ArrowRight size={23} />
+              </span>
+            </div>
+          </Button>
+        ))}
+      </div>
+      <div className="chooser-bottom">
+        <Leaf size={18} />
+        <Text>No hurry. No right answers. Just play.</Text>
+      </div>
+    </main>
+  )
+}
+
+export { ParentPanel as Parents } from './components/parent-panel'
+
+export function NotFound() {
+  const { started } = usePlay()
+  const navigate = useNavigate()
+  return (
+    <main id="main-content" className="not-found">
+      <Leaf size={52} strokeWidth={1.2} />
+      <Heading as="h1">This path is still growing.</Heading>
+      <Text>Let's wander back to somewhere familiar.</Text>
+      <Button onClick={() => navigate(started ? '/play' : '/')}>
+        Back to our little world <ArrowRight size={20} />
+      </Button>
+    </main>
+  )
+}
+
+export function SoundButton() {
+  const { preferences, setPreferences } = usePlay()
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={preferences.muted ? 'Unmute sound' : 'Mute sound'}
+      aria-pressed={preferences.muted}
+      onClick={() => setPreferences({ muted: !preferences.muted })}
+    >
+      {preferences.muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
+    </Button>
+  )
+}
