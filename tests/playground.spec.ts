@@ -1,21 +1,20 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { createProductionHost } from './production-host'
+import { openParentSettings as openParents } from './parent-settings'
 
 async function startWorld(page: Page, world: string) {
   await page.goto(`/play/${world}`)
   await page.getByRole('button', { name: "Let's play" }).click()
   await expect(page.getByRole('group', { name: /play area/ })).toBeVisible()
 }
-async function openParents(page: Page) {
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
-  await expect(page.getByRole('dialog', { name: 'Parent settings', exact: true })).toBeVisible()
-}
 
 test('parent settings close back to welcome without disabling Start', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  const parents = await openParents(page)
   await page.keyboard.press('Escape')
+  await expect(parents).toHaveCount(0)
+  await expect(page).toHaveURL('/')
   await page.getByRole('button', { name: "Let's play" }).click()
   await expect(page.getByRole('heading', { name: 'Where shall we wander?' })).toBeVisible()
 })

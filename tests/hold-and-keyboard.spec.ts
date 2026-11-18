@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { expectParentSettingsReady, openParentSettings } from './parent-settings'
 
 async function prepareHold(page: Page) {
   await page.addInitScript(() => {
@@ -97,7 +98,7 @@ test('keyboard, assistive activation, and Pause → Parents provide non-hold acc
   for (const action of ['Enter', 'Space', 'assistive']) {
     if (action === 'assistive') await parents.evaluate((el) => (el as HTMLButtonElement).click())
     else await parents.press(action)
-    await expect(page.getByRole('dialog', { name: 'Parent settings', exact: true })).toBeVisible()
+    await expectParentSettingsReady(page)
     await page.keyboard.press('Escape')
     await page.clock.runFor(20)
     await expect(page.getByRole('dialog', { name: 'Parent settings', exact: true })).toHaveCount(0)
@@ -107,9 +108,8 @@ test('keyboard, assistive activation, and Pause → Parents provide non-hold acc
   await page.getByRole('button', { name: /Shape Playground/ }).click()
   await page.getByRole('button', { name: 'Choose another world' }).press('Escape')
   await expect(page.getByRole('button', { name: 'Keep exploring' })).toBeVisible()
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
-  await expect(page.getByRole('dialog', { name: 'Parent settings', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  const settings = await openParentSettings(page)
+  await settings.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 

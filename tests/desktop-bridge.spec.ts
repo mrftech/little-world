@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { openParentSettings } from './parent-settings'
 
 type Probe = {
   enabled: boolean
@@ -92,7 +93,7 @@ test('native Kid Mode starts automatically, plays once per pulse and releases on
   await expect(page.getByRole('button', { name: 'Kids / Parents', exact: true })).toContainText(
     'Kids',
   )
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  await openParentSettings(page)
   await expect(page.getByRole('switch', { name: 'Kid Mode', exact: true })).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => window.desktopProbe.playing)).toBe(false)
   await page.getByRole('button', { name: 'Keyboard details', exact: true }).click()
@@ -182,11 +183,11 @@ test('Parents waits for native confirmation before resuming, even after switchin
   await instrumentHost(page)
   await page.goto('/play/garden')
   await page.getByRole('button', { name: "Let's play" }).click()
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  const parents = await openParentSettings(page)
   await page.evaluate(() => {
     window.desktopProbe.holdAcknowledgement = true
   })
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  await parents.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
   await expect(page.getByRole('button', { name: 'Kids / Parents', exact: true })).toBeDisabled()
   await expect.poll(() => page.evaluate(() => window.desktopProbe.playing)).toBe(false)
   await page.getByRole('tab', { name: 'Guide', exact: true }).click()
@@ -214,11 +215,11 @@ test('closing Parents during mode entry cancels resume even if Windows confirms 
   await instrumentHost(page)
   await page.goto('/play/garden')
   await page.getByRole('button', { name: "Let's play" }).click()
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  const parents = await openParentSettings(page)
   await page.evaluate(() => {
     window.desktopProbe.holdAcknowledgement = true
   })
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  await parents.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
   await expect(page.getByRole('button', { name: 'Kids / Parents', exact: true })).toBeDisabled()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Keep exploring', exact: true })).toHaveCount(0)
@@ -262,11 +263,11 @@ test('browser Back cancels a pending mode handoff without reopening Parents', as
   await instrumentHost(page)
   await page.goto('/play/garden')
   await page.getByRole('button', { name: "Let's play" }).click()
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  const parents = await openParentSettings(page)
   await page.evaluate(() => {
     window.desktopProbe.holdAcknowledgement = true
   })
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  await parents.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
   await expect(page.getByRole('button', { name: 'Kids / Parents', exact: true })).toBeDisabled()
   await page.goBack()
   await page.evaluate(() => {
@@ -312,8 +313,11 @@ test('native Kid Mode retains shape movement, focused controls and contextual Es
   await page.clock.install()
   await page.goto('/play/shapes')
   await page.getByRole('button', { name: "Let's play" }).click()
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  const parents = await openParentSettings(page)
+  await parents.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  await expect(parents).toHaveCount(0)
+  await expect(page).toHaveURL('/play/shapes')
+  await expect.poll(() => page.evaluate(() => window.desktopProbe.playing)).toBe(true)
   await page.clock.runFor(250)
   await page.getByRole('button', { name: 'Add circle', exact: true }).click()
   const shape = page.getByRole('button', { name: 'Circle shape 1', exact: true })

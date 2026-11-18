@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { openParentSettings as parentSettings } from './parent-settings'
 
 async function instrumentDisplay(page: Page) {
   await page.addInitScript(() => {
@@ -36,11 +37,6 @@ const displayProbe = (page: Page) =>
       (window as unknown as { displayProbe: { mode: string; requests: number; locks: string[][] } })
         .displayProbe,
   )
-
-async function parentSettings(page: Page) {
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
-  await expect(page.getByRole('dialog', { name: 'Parent settings', exact: true })).toBeVisible()
-}
 
 test('installed Start/Resume/world switching respect the window; parent Fullscreen remains explicit and exits cleanly', async ({
   page,

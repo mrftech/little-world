@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
+import { openParentSettings } from './parent-settings'
 
 async function expectCapAlignment(button: Locator) {
   const alignment = await button.evaluate((element) => {
@@ -87,6 +88,6 @@ test('icon controls align with visible capital letters at both sizes, zoom, and 
   await expectCapAlignment(page.getByRole('button', { name: 'Choose another world' }))
   await expectCapAlignment(page.getByRole('button', { name: 'Kids / Parents', exact: true }))
   await expectCapAlignment(page.getByRole('button', { name: 'Pause play' }))
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  await openParentSettings(page)
   await expectCapAlignment(page.getByRole('button', { name: 'Kids / Parents', exact: true }))
 })
