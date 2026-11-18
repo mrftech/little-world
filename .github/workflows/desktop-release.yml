@@ -63,12 +63,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Unit tests failed.' }
           pnpm run test:e2e:install
           if ($LASTEXITCODE -ne 0) { throw 'Playwright installation failed.' }
-          pnpm run test:e2e
-          if ($LASTEXITCODE -ne 0) { throw 'Browser tests failed.' }
           pnpm run desktop:test
           if ($LASTEXITCODE -ne 0) { throw 'Native policy checks failed.' }
           pnpm run desktop:build
           if ($LASTEXITCODE -ne 0) { throw 'Desktop build failed.' }
+          pnpm run test:e2e
+          if ($LASTEXITCODE -ne 0) { throw 'Browser tests failed.' }
           pnpm run desktop:smoke
           if ($LASTEXITCODE -ne 0) { throw 'WebView2 smoke check failed.' }
           pnpm run desktop:package -- -Version $env:RELEASE_TAG
