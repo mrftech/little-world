@@ -73,6 +73,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'WebView2 smoke check failed.' }
           pnpm run desktop:package -- -Version $env:RELEASE_TAG
           if ($LASTEXITCODE -ne 0) { throw 'Release packaging failed.' }
+          pnpm run desktop:installer -- -Version $env:RELEASE_TAG
+          if ($LASTEXITCODE -ne 0) { throw 'Windows installer build failed.' }
         env:
           RELEASE_TAG: ${{ github.ref_name }}
 
@@ -84,18 +86,22 @@ jobs:
         run: |
           $zip = "artifacts/release/LittleWorld-$env:RELEASE_TAG-win-x64.zip"
           $hash = "$zip.sha256"
+          $setup = "artifacts/release/LittleWorld-Setup-$env:RELEASE_TAG-win-x64.exe"
+          $setupHash = "$setup.sha256"
           $readme = 'desktop/INSTALL-README.txt'
-          if (-not (Test-Path $zip) -or -not (Test-Path $hash)) {
-            throw 'Release ZIP or checksum is missing.'
+          $setupReadme = 'desktop/SETUP-README.txt'
+          if (-not (Test-Path $zip) -or -not (Test-Path $hash) -or
+              -not (Test-Path $setup) -or -not (Test-Path $setupHash)) {
+            throw 'Release installer, ZIP, or checksum is missing.'
           }
           gh release view $env:RELEASE_TAG --json isDraft 2>$null | Out-Null
           $viewExit = $LASTEXITCODE
           if ($viewExit -eq 0) {
             $release = gh release view $env:RELEASE_TAG --json isDraft | ConvertFrom-Json
             if (-not $release.isDraft) { throw 'Refusing to replace assets on a published release.' }
-            gh release upload $env:RELEASE_TAG $zip $hash $readme --clobber
+            gh release upload $env:RELEASE_TAG $setup $setupHash $zip $hash $setupReadme $readme --clobber
           } else {
-            gh release create $env:RELEASE_TAG $zip $hash $readme --draft `
+            gh release create $env:RELEASE_TAG $setup $setupHash $zip $hash $setupReadme $readme --draft `
               --title "LittleWorld Windows $env:RELEASE_TAG" `
               --notes-file desktop/RELEASE-NOTES.md
           }

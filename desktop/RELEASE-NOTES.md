@@ -1,17 +1,20 @@
 # LittleWorld for Windows — Preview
 
-This is an early, portable Windows x64 build of the LittleWorld playground.
+This preview release includes a standard Windows Setup installer and an
+optional portable ZIP. The installer is the recommended download.
 
 ## Install
 
-Download and extract the attached ZIP, then run `LittleWorld\LittleWorld.exe`.
-Keep the complete `LittleWorld` folder together. Microsoft Edge WebView2 Runtime
-is required; see the included `INSTALL-README.txt` if startup fails.
+- Run `LittleWorld-Setup` and follow the setup steps. It installs for the current
+  Windows account, adds LittleWorld to the Start menu, and can create a desktop
+  shortcut. It does not require administrator access.
+- To use the portable build, extract the ZIP and run `LittleWorld/LittleWorld.exe`.
+- Microsoft Edge WebView2 Runtime is required; see the included instructions if
+  startup fails.
 
-## Important preview limits
+## Preview limits
 
-- This is an unsigned preview, not an installer. Windows may show a publisher or
-  reputation warning.
+- This is an unsigned preview. Windows may show a publisher or reputation warning.
 - Kid Mode is not a device lock or a substitute for supervision. Physical
   acceptance of the Windows system-key behavior is still in progress.
 - There is no automatic updater.

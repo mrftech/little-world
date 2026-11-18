@@ -23,6 +23,7 @@
     "desktop:setup": "node scripts/desktop.mjs setup",
     "desktop:build": "pnpm run build && node scripts/desktop.mjs build",
     "desktop:package": "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/package-desktop.ps1",
+    "desktop:installer": "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-desktop-installer.ps1",
     "desktop:start": "node scripts/desktop.mjs start",
     "desktop:test": "node scripts/desktop.mjs test",
     "desktop:smoke": "node scripts/desktop-smoke.mjs"

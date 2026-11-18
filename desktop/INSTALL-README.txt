@@ -1,11 +1,13 @@
-LITTLEWORLD FOR WINDOWS — PREVIEW
+LITTLEWORLD FOR WINDOWS — PORTABLE PREVIEW
 
-This is a portable x64 preview. It is not an installer.
+The Setup installer is the easiest way to install LittleWorld. Use this ZIP only
+if you prefer a portable copy that does not create Start menu or desktop
+shortcuts.
 
-INSTALL
+RUN
 1. Extract the entire ZIP file to a folder you can write to.
 2. Open the LittleWorld folder.
-3. Run LittleWorld.exe.
+3. Run LittleWorld.exe. Keep the complete folder together.
 
 REQUIREMENTS
 - 64-bit Windows.
@@ -14,7 +16,6 @@ REQUIREMENTS
   https://developer.microsoft.com/microsoft-edge/webview2/
 
 ABOUT THIS PREVIEW
-- Keep the complete LittleWorld folder together; do not move LittleWorld.exe by itself.
 - Play scenes, fonts and sounds are included and work offline after launch.
 - Settings are saved in your Windows user profile.
 - There is no automatic updater. Download a newer version from the LittleWorld
