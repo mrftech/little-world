@@ -99,6 +99,9 @@ test('keyboard, assistive activation, and Pause → Parents provide non-hold acc
     else await parents.press(action)
     await expect(page.getByRole('dialog', { name: 'Parent settings', exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
+    await page.clock.runFor(20)
+    await expect(page.getByRole('dialog', { name: 'Parent settings', exact: true })).toHaveCount(0)
+    await expect(parents).toBeFocused()
   }
   await page.getByRole('button', { name: "Let's play" }).click()
   await page.getByRole('button', { name: /Shape Playground/ }).click()

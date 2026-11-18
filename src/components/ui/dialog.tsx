@@ -49,8 +49,11 @@ export function Dialog({
           className={`dialog-layer ${floatingControl ? 'dialog-with-control' : ''}`}
           style={{ pointerEvents: 'none' }}
           onOpenAutoFocus={(event) => {
+            const activeElement = document.activeElement
             invoker.current =
-              document.activeElement instanceof HTMLElement ? document.activeElement : null
+              activeElement instanceof HTMLElement && activeElement !== document.body
+                ? activeElement
+                : null
             const target = initialFocus?.current ?? (variant === 'parent' ? titleRef.current : null)
             if (target && !target.matches(':disabled,[inert]')) {
               event.preventDefault()
@@ -73,7 +76,7 @@ export function Dialog({
               const target =
                 scene ??
                 (previous?.isConnected && !previous.closest('[inert]') ? previous : null) ??
-                document.querySelector<HTMLElement>('.start-button, [data-mode-toggle]')
+                document.querySelector<HTMLElement>('[data-mode-toggle], .start-button')
               target?.focus({ preventScroll: true })
             })
           }}
