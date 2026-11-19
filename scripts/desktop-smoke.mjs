@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium, expect } from '@playwright/test'
 
@@ -16,19 +16,29 @@ const listener = createServer()
 await new Promise((accept) => listener.listen(0, '127.0.0.1', accept))
 const port = listener.address().port
 await new Promise((accept) => listener.close(accept))
-const profile = resolve(root, 'artifacts/desktop/smoke-profile')
-await mkdir(profile, { recursive: true })
+const diagnosticsRoot = resolve(process.env.LOCALAPPDATA, 'LittleWorld/Windows')
+await mkdir(resolve(root, 'artifacts/desktop'), { recursive: true })
+const profile = await mkdtemp(resolve(root, 'artifacts/desktop/smoke-profile-'))
+const launchedAt = Date.now()
 const child = spawn(exe, ['--diagnostics'], {
   cwd: output,
   windowsHide: false,
   stdio: 'ignore',
   env: {
     ...process.env,
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port}`,
+    // Match Playwright's foreground-rendering behavior for the automated
+    // WebView2 window, even when another desktop window overlaps it.
+    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: [
+      `--remote-debugging-port=${port}`,
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+    ].join(' '),
     WEBVIEW2_USER_DATA_FOLDER: profile,
   },
 })
 let browser
+let page
 try {
   await expect
     .poll(
@@ -39,30 +49,33 @@ try {
           return false
         }
       },
-      { timeout: 30000 },
+      // A fresh WebView2 profile on a cold Windows runner can take longer
+      // than browser tests that reuse an installed Chromium environment.
+      { timeout: 120000 },
     )
     .toBe(true)
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
+  process.stdout.write(`WebView2 connected after ${Date.now() - launchedAt} ms.\n`)
   const context = browser.contexts()[0]
   await expect.poll(() => context.pages().length).toBeGreaterThan(0)
-  const page = context.pages()[0]
-  const holdMode = async () => {
+  page = context.pages()[0]
+  await page.bringToFront()
+  // CDP mouse holds do not own the OS pointer capture in a WebView2 host.
+  // Exercise native mode handoff through the accessible keyboard path;
+  // the Playwright browser suite covers timed pointer/touch hold gestures.
+  const switchMode = async () => {
     const mode = page.getByRole('button', { name: 'Kids / Parents', exact: true })
     await expect(page.locator('[data-mode-toggle]')).toHaveCount(1)
     const before = await page.locator('.mode-control').getAttribute('data-mode')
-    await mode.hover()
-    const began = Date.now()
-    await page.mouse.down()
-    try {
-      await expect(page.locator('.mode-control')).toHaveAttribute(
-        'data-mode',
-        before === 'parents' ? 'kids' : 'parents',
-        { timeout: 10000 },
-      )
-      expect(Date.now() - began).toBeGreaterThanOrEqual(1900)
-    } finally {
-      await page.mouse.up()
-    }
+    await mode.press('Enter')
+    await expect(page.locator('.mode-control')).toHaveAttribute(
+      'data-mode',
+      before === 'parents' ? 'kids' : 'parents',
+    )
+    if (before === 'kids')
+      await expect(
+        page.getByRole('heading', { name: 'Parent settings', exact: true }),
+      ).toBeFocused()
   }
   await expect(page.getByRole('button', { name: "Let's play" })).toBeVisible({ timeout: 30000 })
   expect(new URL(page.url()).origin).toBe('https://littleworld.invalid')
@@ -76,7 +89,9 @@ try {
     await expect
       .poll(async () => {
         try {
-          const next = JSON.parse(await readFile(resolve(output, 'diagnostics.json'), 'utf8'))
+          const next = JSON.parse(
+            await readFile(resolve(diagnosticsRoot, 'diagnostics.json'), 'utf8'),
+          )
           if (next.processId !== child.pid) return false
           snapshot = next
           return true
@@ -92,7 +107,7 @@ try {
   const modeBefore = await page
     .getByRole('button', { name: 'Kids / Parents', exact: true })
     .boundingBox()
-  await holdMode()
+  await switchMode()
   await expect(page.getByRole('dialog', { name: 'Parent settings', exact: true })).toBeVisible()
   const modeAfter = await page
     .getByRole('button', { name: 'Kids / Parents', exact: true })
@@ -105,7 +120,7 @@ try {
     path: resolve(root, 'artifacts/windows-native-parents.png'),
     animations: 'disabled',
   })
-  await holdMode()
+  await switchMode()
   await expect.poll(async () => (await diagnostics()).playing).toBe(true)
   await expect.poll(async () => (await diagnostics()).state.status).toBe('active')
   await expect.poll(async () => (await diagnostics()).hookRegistrationCount).toBe(5)
@@ -147,10 +162,13 @@ try {
   expect(watchdog.playing).toBe(false)
   expect(watchdog.state.status).toBe('error')
   await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  const parents = page.getByRole('dialog', { name: 'Parent settings', exact: true })
+  await expect(parents.getByRole('heading', { name: 'Parent settings', exact: true })).toBeFocused()
+  await parents.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
   await expect.poll(async () => (await diagnostics()).state.status).toBe('active')
   await expect.poll(async () => (await diagnostics()).hookRegistrationCount).toBe(9)
   await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  await expect(parents.getByRole('heading', { name: 'Parent settings', exact: true })).toBeFocused()
   await page.reload()
   await expect(page.getByRole('dialog', { name: 'Parent settings', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Kids / Parents', exact: true })).toBeVisible()
@@ -176,6 +194,30 @@ try {
   process.stdout.write(
     'Native WebView2 smoke passed: bundled UI, automatic acknowledged mode entry, hook lifecycle, pause release and close. No Windows keys injected.\n',
   )
+} catch (error) {
+  const report = {
+    processId: child.pid,
+    exitCode: child.exitCode,
+    launchedAt,
+    error: String(error),
+  }
+  report.document = await page
+    ?.evaluate(() => ({
+      hidden: globalThis.document.hidden,
+      focused: globalThis.document.hasFocus(),
+      mode: globalThis.document.querySelector('.mode-control')?.getAttribute('data-mode'),
+      hold: globalThis.document.querySelector('[data-mode-toggle]')?.outerHTML,
+    }))
+    .catch(() => null)
+  for (const name of ['startup-stage.txt', 'startup-error.txt', 'diagnostics.json']) {
+    report[name] = await readFile(resolve(diagnosticsRoot, name), 'utf8').catch(() => 'Not written')
+  }
+  await writeFile(
+    resolve(root, 'artifacts/windows-native-failure.json'),
+    JSON.stringify(report, null, 2),
+  )
+  process.stderr.write(`${JSON.stringify(report, null, 2)}\n`)
+  throw error
 } finally {
   await browser?.close().catch(() => undefined)
   if (child.exitCode === null) child.kill()

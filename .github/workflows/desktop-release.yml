@@ -48,6 +48,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Install WebView2 Runtime and installer compiler
+        run: pnpm run desktop:ci-setup
+
       - name: Install target SDK
         shell: pwsh
         run: |
@@ -69,14 +72,19 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Desktop build failed.' }
           pnpm run test:e2e
           if ($LASTEXITCODE -ne 0) { throw 'Browser tests failed.' }
-          pnpm run desktop:smoke
-          if ($LASTEXITCODE -ne 0) { throw 'WebView2 smoke check failed.' }
+
+      - name: Test the native WebView2 app
+        run: pnpm run desktop:smoke
+
+      - name: Package the Windows installer
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
           pnpm run desktop:package -- -Version $env:RELEASE_TAG
           if ($LASTEXITCODE -ne 0) { throw 'Release packaging failed.' }
           pnpm run desktop:installer -- -Version $env:RELEASE_TAG
           if ($LASTEXITCODE -ne 0) { throw 'Windows installer build failed.' }
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
 
       - name: Create or refresh a draft release
         shell: pwsh
@@ -106,3 +114,13 @@ jobs:
               --notes-file desktop/RELEASE-NOTES.md
           }
           if ($LASTEXITCODE -ne 0) { throw 'GitHub draft release creation/upload failed.' }
+
+      - name: Save failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release-failure
+          path: |
+            test-results/
+            artifacts/windows-native-failure.json
+            artifacts/windows-native-parents.png
