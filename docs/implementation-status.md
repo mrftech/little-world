@@ -5,7 +5,7 @@
 ## Implemented
 
 - React 19.3.1, React Router 8.5.1 Declarative Mode, strict TypeScript, Vite 8.3.8, Cloudflare Vite Plugin 1.69.1, Tailwind CSS, and locally owned, app-styled primitives following shadcn patterns with Radix behavior for Dialog/Select/Slider. Shared Button, Input, Link, Switch, Field, SegmentedControl, and ConfirmPanel components are used throughout; there are no visible native dropdowns/range inputs, browser alert/confirm/prompt dialogs, validation bubbles, or native title tooltips. ESLint enforces the shared-control boundary.
-- Original illustrated welcome page and chooser; edge-to-edge Garden, animal farm, and Shapes scenes with compact floating controls and direct world dock. No play-page header, title row, activity card border, footer, or helper paragraph. All illustrations are bundled SVG/DOM; typography uses locally bundled Nunito headings and Andika 7.000-derived LittleWorld Reading text, with system fallbacks. Shared Text/Heading roles replace the old scattered font rules; decorative uppercase copy and serif artwork text are removed.
+- Original illustrated welcome page and chooser; edge-to-edge Garden, animal farm, Shapes, and Rhythm Room scenes with compact floating controls and direct world dock. No play-page header, title row, activity card border, footer, or helper paragraph. All illustrations are bundled SVG/DOM; typography uses locally bundled Nunito headings and Andika 7.000-derived LittleWorld Reading text, with system fallbacks. Shared Text/Heading roles replace the old scattered font rules; decorative uppercase copy and serif artwork text are removed.
 - Deterministic keyboard exploration, mouse/touch input, dropped input floods, bounded plant/shape collections, cancelable shape movement, tap-to-place, and keyboard placement.
 - A shared audio service with local name-plus-imitation prototype clips, one concurrent source, gain cap, mute, autoplay fallback, and cancellation on pause.
 - Direct caregiver settings, validated local preferences, sound/motion controls, active-play reminder, reset, local safety/privacy help, and end-play transition. Browser-tab Start/Resume request fullscreen; installed windows retain their mode, with an explicit parent Fullscreen action. Denial leaves the scene filling the browser viewport; End releases element fullscreen without closing an installed window. There is no parent approval state.
@@ -13,7 +13,7 @@
 - Focus-managed pause and parent dialogs, scene-scoped keyboard handling, explicit resume, background pause, and OS reduced-motion support.
 - Production PWA precache with per-build inventory and revision-aware cache checks, failure/retry states, cold offline deep links, and updates deferred until controlled windows close.
 - Static Cloudflare hosting configuration and response headers. There is no custom Worker entrypoint, API, database, account, telemetry, or third-party runtime content request.
-- Reproducible unit/browser checks, build-budget checks, and a GitHub Actions workflow. The workflow has been written but has not been run on GitHub.
+- Reproducible unit/browser checks, build-budget checks, and a GitHub Actions workflow. The workflow runs lint, unit tests, the production build, and the browser suite on pushes to `main` and on pull requests; follow-up commits adjusted it for CI timeouts and the Cloudflare preview build. The latest GitHub run result is not recorded in this document.
 
 ## Parents UX review
 
@@ -52,7 +52,7 @@ Screens checked for accessibility: welcome, chooser, Garden, Animals, Shapes, pa
 
 Build inventory: **23 required application assets**, approximately **817.1 KiB**; approximately **163.1 KiB compressed JS/CSS**. Both are within the blueprint budgets. The worker's own code and imported Workbox runtime are separate browser-managed service-worker resources; cold-offline testing exercises their availability.
 
-Reference environment: Windows development host, Node 24.13.0, **pnpm 11.6.0**, Chromium 159 via Playwright. The initial implementation used npm 11.6.2; the project has since migrated to pnpm exclusively, with the pinned package manager, `pnpm-lock.yaml`, install guard, repository instructions, and pnpm-based CI/scripts. Browser projects cover 1365×900 desktop, 3840×2160 4K, 360×640 touch, and 640×360 landscape viewports. A touch viewport is emulation, not a physical Android/iOS test.
+Reference environment: Windows development host, Node 24.13.0, **pnpm 11.6.0**, Chromium 159 via Playwright. The initial implementation used npm 11.6.2; the project has since migrated to pnpm exclusively, with the pinned package manager, `pnpm-lock.yaml`, install guard, repository instructions, and pnpm-based CI/scripts. Playwright defines two projects: 1365×900 desktop, which runs the complete suite, and 360×640 touch, which reruns only the viewport- and input-sensitive cases selected by the `grep` in `playwright.config.ts`. The 3840×2160 and 640×360 landscape sizes are covered by in-test viewport resizes, not separate projects. A touch viewport is emulation, not a physical Android/iOS test.
 
 ## Single-key play
 
