@@ -30,7 +30,7 @@ pnpm run build
 pnpm run preview
 ```
 
-Open `http://127.0.0.1:5174`, wait for **Ready for offline play**, then try going offline. Build checks verify that all required files, including all sound clips, appear in the generated precache with correct revisions. Application updates never reload active play: a downloaded update waits until a caregiver chooses **Update now** on the welcome screen, or until every LittleWorld window has closed.
+Open `http://127.0.0.1:5174`, wait for **Ready for offline play**, then try going offline. Build checks verify that all required files, including all sound clips, appear in the generated precache with correct revisions. Application updates never reload active play: a downloaded update applies itself on the welcome screen when no play session, ending transition, or Parents dialog is open, and a window in play follows once it returns there. **Update now** on the welcome screen and closing every LittleWorld window remain as fallbacks. The app also looks for a new version when it returns to view.
 
 ## Checks
 

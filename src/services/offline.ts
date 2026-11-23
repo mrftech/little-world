@@ -12,6 +12,42 @@ let activateWaiting: (() => Promise<void>) | undefined
 // window can be in active play when the new worker takes control.
 let updateRequested = false
 let controlledByUpdate = false
+// True only while this window shows welcome with no play session or dialog.
+let autoUpdateAllowed = false
+let lastUpdateCheck = 0
+const AUTO_UPDATE_KEY = 'littleworld.autoUpdateAt'
+const AUTO_UPDATE_RETRY_MS = 60000
+const UPDATE_CHECK_INTERVAL_MS = 60000
+
+/** One automatic attempt per window per minute, so an update that cannot
+ * activate never becomes a reload loop. Update now remains available. */
+function claimAutoUpdate() {
+  try {
+    const last = Number(sessionStorage.getItem(AUTO_UPDATE_KEY))
+    if (Number.isFinite(last) && last > 0 && Date.now() - last < AUTO_UPDATE_RETRY_MS) return false
+    sessionStorage.setItem(AUTO_UPDATE_KEY, String(Date.now()))
+    return true
+  } catch {
+    // Without session storage there is no loop guard; leave it to the button.
+    return false
+  }
+}
+function maybeAutoUpdate() {
+  if (!autoUpdateAllowed || !snapshot.updateReady || updateRequested) return
+  if (claimAutoUpdate()) applyOfflineUpdate()
+}
+/** Welcome reports when a reload cannot interrupt play or a caregiver task. */
+export function setAutoUpdateAllowed(allowed: boolean) {
+  autoUpdateAllowed = allowed
+  maybeAutoUpdate()
+}
+function checkForUpdate() {
+  if (document.hidden || !registration || !navigator.onLine) return
+  const now = Date.now()
+  if (now - lastUpdateCheck < UPDATE_CHECK_INTERVAL_MS) return
+  lastUpdateCheck = now
+  void registration.update().catch(() => undefined)
+}
 const listeners = new Set<() => void>()
 let registration: ServiceWorkerRegistration | undefined
 let started = false
@@ -118,10 +154,18 @@ export function startOffline() {
   beginPreparation()
   activateWaiting = registerSW({
     immediate: true,
-    onNeedRefresh: () => publish({ updateReady: true }),
+    onNeedRefresh: () => {
+      publish({ updateReady: true })
+      maybeAutoUpdate()
+    },
     onNeedReload: () => {
       controlledByUpdate = true
       if (updateRequested) window.location.reload()
+      else {
+        // Another window applied it. This one follows when it is next safe.
+        publish({ updateReady: true })
+        maybeAutoUpdate()
+      }
     },
     onOfflineReady: () => {
       void verifyOffline()
@@ -143,6 +187,10 @@ export function startOffline() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     void verifyOffline()
   })
+  // Browsers look for a new version on navigation only; an installed app can
+  // stay open for days, so also look when it returns to view.
+  document.addEventListener('visibilitychange', checkForUpdate)
+  window.addEventListener('pageshow', checkForUpdate)
   window.addEventListener('offline', () => {
     if (snapshot.state === 'preparing') publish({ state: 'failed' })
   })

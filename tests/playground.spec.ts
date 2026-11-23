@@ -438,6 +438,10 @@ test('Update now on welcome applies a waiting version without reloading another 
     await other.locator('body').evaluate((element) => {
       element.dataset.instance = 'replace-this-welcome'
     })
+    // A recent automatic attempt in this window leaves the update to the button.
+    await other.evaluate(() =>
+      sessionStorage.setItem('littleworld.autoUpdateAt', String(Date.now())),
+    )
     host.nextVersion()
     await other.evaluate(async () => {
       await (await navigator.serviceWorker.getRegistration())?.update()
@@ -448,6 +452,47 @@ test('Update now on welcome applies a waiting version without reloading another 
     await expect(other.getByRole('button', { name: "Let's play" })).toBeVisible()
     await expect(other.getByRole('button', { name: 'Update now' })).toHaveCount(0)
     await expect(page.locator('body')).toHaveAttribute('data-instance', 'keep-this-play-session')
+  } finally {
+    await host.close()
+  }
+})
+
+test('an idle welcome window updates itself; a window in play follows only after play ends', async ({
+  page,
+  context,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Same-engine update lifecycle is covered once')
+  const host = await createProductionHost()
+  try {
+    await page.goto(host.url)
+    await expect(page.getByText('Ready for offline play', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: "Let's play" }).click()
+    await page.getByRole('button', { name: /Magic Garden/ }).click()
+    await page.locator('body').evaluate((element) => {
+      element.dataset.instance = 'keep-this-play-session'
+    })
+    const other = await context.newPage()
+    await other.goto(host.url)
+    await expect(other.getByText('Ready for offline play', { exact: true })).toBeVisible()
+    await other.locator('body').evaluate((element) => {
+      element.dataset.instance = 'replace-this-welcome'
+    })
+    host.nextVersion()
+    await other.evaluate(async () => {
+      await (await navigator.serviceWorker.getRegistration())?.update()
+    })
+    await expect(other.locator('body')).not.toHaveAttribute('data-instance')
+    await expect.poll(() => activeWorkerVersion(other)).toBe('B')
+    await expect(other.getByRole('button', { name: "Let's play" })).toBeVisible()
+    await expect(other.getByRole('button', { name: 'Update now' })).toHaveCount(0)
+    await expect(page.locator('body')).toHaveAttribute('data-instance', 'keep-this-play-session')
+    await other.close()
+    // Ending play returns this window to an idle welcome, where it catches up.
+    await page.bringToFront()
+    await openParents(page)
+    await page.getByRole('button', { name: 'End play' }).click()
+    await expect(page.locator('body')).not.toHaveAttribute('data-instance')
+    await expect(page.getByRole('button', { name: "Let's play" })).toBeVisible()
   } finally {
     await host.close()
   }
@@ -467,6 +512,9 @@ test('a new worker waits for both windows to close and never reloads active play
     const other = await context.newPage()
     await other.goto(host.url)
     await expect(other.getByText('Ready for offline play', { exact: true })).toBeVisible()
+    // An idle welcome window would apply the update itself; both are in play.
+    await other.getByRole('button', { name: "Let's play" }).click()
+    await other.getByRole('button', { name: /Magic Garden/ }).click()
     await page.bringToFront()
     if (await page.getByRole('button', { name: 'Keep exploring' }).isVisible())
       await page.getByRole('button', { name: 'Keep exploring' }).click()

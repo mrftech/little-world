@@ -112,8 +112,8 @@ function OfflineReadiness() {
         </Text>
         {updateReady && (
           <Text variant="support">
-            An update is ready. Choose Update now on the welcome screen, or close all LittleWorld
-            windows; play will not reload by itself.
+            An update is ready. It applies on the welcome screen once play has ended; play will not
+            reload by itself.
           </Text>
         )}
       </div>

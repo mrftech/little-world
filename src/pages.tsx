@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import {
   ArrowRight,
   Flower2,
@@ -18,16 +18,29 @@ import { Button } from './components/ui/button'
 import { Text, Heading } from './components/ui/typography'
 
 import { isWorldId, WORLDS } from './domain/rules'
-import { applyOfflineUpdate, getOfflineSnapshot, subscribeOffline } from './services/offline'
+import {
+  applyOfflineUpdate,
+  getOfflineSnapshot,
+  setAutoUpdateAllowed,
+  subscribeOffline,
+} from './services/offline'
 
 import { OfflineBadge } from './components/offline-badge'
 import { KidModeAction } from './components/kid-mode-action'
 
 export function Welcome() {
-  const { ending, endingPrompt } = usePlay()
+  const { ending, endingPrompt, started, enteringKids } = usePlay()
   const navigate = useNavigate()
   const location = useLocation()
   const { updateReady, updating } = useSyncExternalStore(subscribeOffline, getOfflineSnapshot)
+  // A waiting version applies itself only here, with no session, entry in
+  // progress, ending transition, or Parents dialog that a reload could interrupt.
+  // The router location here is the page behind Parents, so read the real one.
+  const idle = !started && !ending && !enteringKids && window.location.pathname !== '/parents'
+  useEffect(() => {
+    setAutoUpdateAllowed(idle)
+    return () => setAutoUpdateAllowed(false)
+  }, [idle])
   const begin = () => {
     const world = location.pathname.split('/')[2]
     navigate(isWorldId(world) ? `/play/${world}` : '/play')
