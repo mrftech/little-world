@@ -2,9 +2,9 @@
 
 A calm, offline-capable playground for children approximately 2–5 and their caregivers.
 
-The first working MVP is implemented locally: three illustrated worlds, keyboard/mouse/touch exploration, parent controls, gentle local sound, and offline PWA support. It runs entirely in the browser, with no database, API, account, or analytics service.
+The first working MVP is implemented locally: four illustrated worlds (Garden, Animals, Shapes, and Rhythm Room), keyboard/mouse/touch exploration, parent controls, gentle local sound, and offline PWA support. It runs entirely in the browser, with no database, API, account, or analytics service.
 
-Playgrounds fill the entire viewport with compact overlaid controls in portrait and landscape. In browser tabs, Start and Resume request fullscreen by default; if denied, play still fills the browser window. Installed launches keep their app window mode and native fullscreen is respected without a second Fullscreen API request. Parents retains an explicit Fullscreen action. End play releases element fullscreen; it does not close the installed window.
+Playgrounds fill the entire viewport with compact overlaid controls in portrait and landscape. In browser tabs, Start and Resume request fullscreen by default; if denied, play still fills the browser window. iPhone/iPad browser tabs skip the automatic request, because their fullscreen exits on swipes and quick taps and would keep pausing play; Add to Home Screen gives the app-window presentation there. Installed launches keep their app window mode and native fullscreen is respected without a second Fullscreen API request. Parents retains an explicit Fullscreen action. End play releases element fullscreen; it does not close the installed window.
 
 Hold Parents for two seconds to open settings directly; its custom ring shows progress and resets on interruption. Keyboard/assistive activation and Pause → Parents provide access without a timed gesture or extra challenge. Reset preferences retains a single inline confirmation. Supported secure-context browsers request a keyboard lock for all available keys during fullscreen. Contextual Escape still cancels a shape move or pauses play, and the browser retains its native emergency exit. Denial or missing support leaves normal fullscreen behavior intact.
 
@@ -78,4 +78,4 @@ Start with the [blueprint and delivery plan](docs/blueprint/README.md), then rea
 | [Engineering & Quality Specification](docs/blueprint/05-engineering-and-quality.md)   | Privacy, permissions, contracts, budgets, testing, AI coding rules            |
 | [Sources and evidence](docs/blueprint/06-sources-and-evidence.md)                     | Official technical references, research limitations, verification status      |
 
-MVP direction: **React + React Router v8 + TypeScript; Vite + Cloudflare Vite Plugin; Tailwind CSS + shadcn/ui; Cloudflare Workers Assets.** Three worlds, Explore Mode, no accounts, no backend, no database.
+MVP direction: **React + React Router v8 + TypeScript; Vite + Cloudflare Vite Plugin; Tailwind CSS + shadcn/ui; Cloudflare Workers Assets.** Four worlds, Explore Mode, no accounts, no backend, no database.

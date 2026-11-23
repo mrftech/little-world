@@ -103,6 +103,18 @@ function hasAppWindow() {
   )
 }
 
+/** iPhone/iPad browsers, including iPadOS reporting itself as a Mac. Their
+ * element fullscreen exits on a downward swipe and when quick taps look like
+ * typing, which a child's play does constantly; every exit then pauses play. */
+function isAppleTouchBrowser() {
+  const { userAgent, maxTouchPoints } = navigator
+  if (typeof userAgent !== 'string') return false
+  return (
+    /iPad|iPhone|iPod/.test(userAgent) ||
+    (/Macintosh/.test(userAgent) && (maxTouchPoints ?? 0) > 1)
+  )
+}
+
 /** Call directly from a user activation. Automatic calls respect the current
  * app window; true means the requested presentation is already satisfied. */
 export function requestPlayFullscreen({
@@ -122,6 +134,12 @@ export function requestPlayFullscreen({
     // Invalidate older requests without adding a second fullscreen layer.
     releasePlayKeyboard()
     return Promise.resolve(true)
+  }
+  if (automatic && !document.fullscreenElement && isAppleTouchBrowser()) {
+    // Play fills the browser viewport instead. The explicit parent Fullscreen
+    // action is not automatic and still reaches the request below.
+    releasePlayKeyboard()
+    return Promise.resolve(false)
   }
   const activation = ++intent
   wantsFullscreen = true

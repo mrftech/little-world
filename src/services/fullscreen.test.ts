@@ -119,6 +119,27 @@ describe('default play fullscreen', () => {
     expect(keyboard.lock).not.toHaveBeenCalled()
   })
 
+  it('skips automatic tab fullscreen on iPhone/iPad browsers, but the parent action still requests it', async () => {
+    for (const device of [
+      { userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) Safari/604.1', maxTouchPoints: 5 },
+      { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1', maxTouchPoints: 5 },
+    ]) {
+      const { request, keyboard } = setup()
+      vi.stubGlobal('navigator', { keyboard, ...device })
+      expect(await requestPlayFullscreen({ automatic: true })).toBe(false)
+      expect(request).not.toHaveBeenCalled()
+      expect(await requestPlayFullscreen({ lockKeyboard: false })).toBe(true)
+      expect(request).toHaveBeenCalledOnce()
+    }
+    const { request, keyboard } = setup()
+    vi.stubGlobal('navigator', {
+      keyboard,
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1',
+      maxTouchPoints: 0,
+    })
+    expect(await requestPlayFullscreen({ automatic: true })).toBe(true)
+    expect(request).toHaveBeenCalledOnce()
+  })
   it('requests the entire document with browser navigation hidden', async () => {
     const { request, keyboard } = setup()
     const result = requestPlayFullscreen()
