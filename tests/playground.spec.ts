@@ -417,6 +417,42 @@ async function activeWorkerVersion(page: Page) {
   )
 }
 
+test('Update now on welcome applies a waiting version without reloading another window', async ({
+  page,
+  context,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Same-engine update lifecycle is covered once')
+  const host = await createProductionHost()
+  try {
+    await page.goto(host.url)
+    await expect(page.getByText('Ready for offline play', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: "Let's play" }).click()
+    await page.getByRole('button', { name: /Magic Garden/ }).click()
+    await page.locator('body').evaluate((element) => {
+      element.dataset.instance = 'keep-this-play-session'
+    })
+    const other = await context.newPage()
+    await other.goto(host.url)
+    await expect(other.getByText('Ready for offline play', { exact: true })).toBeVisible()
+    await expect(other.getByRole('button', { name: 'Update now' })).toHaveCount(0)
+    await other.locator('body').evaluate((element) => {
+      element.dataset.instance = 'replace-this-welcome'
+    })
+    host.nextVersion()
+    await other.evaluate(async () => {
+      await (await navigator.serviceWorker.getRegistration())?.update()
+    })
+    await other.getByRole('button', { name: 'Update now' }).click()
+    await expect(other.locator('body')).not.toHaveAttribute('data-instance')
+    await expect.poll(() => activeWorkerVersion(other)).toBe('B')
+    await expect(other.getByRole('button', { name: "Let's play" })).toBeVisible()
+    await expect(other.getByRole('button', { name: 'Update now' })).toHaveCount(0)
+    await expect(page.locator('body')).toHaveAttribute('data-instance', 'keep-this-play-session')
+  } finally {
+    await host.close()
+  }
+})
+
 test('a new worker waits for both windows to close and never reloads active play', async ({
   page,
   context,

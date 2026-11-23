@@ -18,7 +18,7 @@ import { Button } from './components/ui/button'
 import { Text, Heading } from './components/ui/typography'
 
 import { isWorldId, WORLDS } from './domain/rules'
-import { getOfflineSnapshot, subscribeOffline } from './services/offline'
+import { applyOfflineUpdate, getOfflineSnapshot, subscribeOffline } from './services/offline'
 
 import { OfflineBadge } from './components/offline-badge'
 import { KidModeAction } from './components/kid-mode-action'
@@ -27,7 +27,7 @@ export function Welcome() {
   const { ending, endingPrompt } = usePlay()
   const navigate = useNavigate()
   const location = useLocation()
-  const { updateReady } = useSyncExternalStore(subscribeOffline, getOfflineSnapshot)
+  const { updateReady, updating } = useSyncExternalStore(subscribeOffline, getOfflineSnapshot)
   const begin = () => {
     const world = location.pathname.split('/')[2]
     navigate(isWorldId(world) ? `/play/${world}` : '/play')
@@ -121,9 +121,15 @@ export function Welcome() {
         Stay nearby. LittleWorld does not lock your device. Find device-safety help in Parents.
       </Text>
       {updateReady && (
-        <Text variant="support" className="update-notice">
-          <RefreshCw size={15} /> Update ready. Close all LittleWorld windows, then reopen.
-        </Text>
+        <div className="update-notice" role="status">
+          <Text variant="support">
+            <RefreshCw size={15} aria-hidden="true" />{' '}
+            {updating ? 'Updating LittleWorld…' : 'A new version of LittleWorld is ready.'}
+          </Text>
+          <Button variant="soft" disabled={updating} onClick={applyOfflineUpdate}>
+            Update now
+          </Button>
+        </div>
       )}
     </main>
   )

@@ -1,11 +1,17 @@
 import { registerSW } from 'virtual:pwa-register'
 import { isDesktopHost } from './desktop'
 export type OfflineState = 'preparing' | 'ready' | 'failed' | 'unsupported'
-type Snapshot = { state: OfflineState; updateReady: boolean }
+type Snapshot = { state: OfflineState; updateReady: boolean; updating: boolean }
 let snapshot: Snapshot = {
   state: isDesktopHost() ? 'ready' : import.meta.env.DEV ? 'unsupported' : 'preparing',
   updateReady: false,
+  updating: false,
 }
+let activateWaiting: (() => Promise<void>) | undefined
+// Only the window whose caregiver asked for the update may reload. Another
+// window can be in active play when the new worker takes control.
+let updateRequested = false
+let controlledByUpdate = false
 const listeners = new Set<() => void>()
 let registration: ServiceWorkerRegistration | undefined
 let started = false
@@ -110,9 +116,13 @@ export function startOffline() {
     return
   }
   beginPreparation()
-  registerSW({
+  activateWaiting = registerSW({
     immediate: true,
     onNeedRefresh: () => publish({ updateReady: true }),
+    onNeedReload: () => {
+      controlledByUpdate = true
+      if (updateRequested) window.location.reload()
+    },
     onOfflineReady: () => {
       void verifyOffline()
     },
@@ -136,6 +146,23 @@ export function startOffline() {
   window.addEventListener('offline', () => {
     if (snapshot.state === 'preparing') publish({ state: 'failed' })
   })
+}
+/** Caregiver-requested update from a screen with no active play. Activates the
+ * waiting version and reloads this window only. */
+export function applyOfflineUpdate() {
+  if (!snapshot.updateReady || updateRequested) return
+  updateRequested = true
+  publish({ updating: true })
+  if (controlledByUpdate) {
+    // Another window already activated the new version.
+    window.location.reload()
+    return
+  }
+  void activateWaiting?.()
+  // The takeover normally reloads within moments. If no event arrives (for
+  // example the waiting worker was already replaced), a reload still fetches
+  // whatever version is current.
+  setTimeout(() => window.location.reload(), 5000)
 }
 export async function retryOffline() {
   beginPreparation()

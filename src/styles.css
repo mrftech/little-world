@@ -531,8 +531,10 @@ p {
   background: #e7eddb;
   border-radius: 10px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 .chooser-page {
   max-width: 1230px;
