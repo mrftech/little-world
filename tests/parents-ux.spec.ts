@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { openParentSettings as openParents } from './parent-settings'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -9,10 +10,23 @@ async function windowed(page: Page) {
       Promise.reject(new DOMException('Windowed UX check', 'NotAllowedError'))
   })
 }
-async function openParents(page: Page) {
-  await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
-  await expect(page.getByRole('heading', { name: 'Parent settings', exact: true })).toBeFocused()
-}
+
+test('closing Parents does not steal focus from a newly focused control', async ({ page }) => {
+  await windowed(page)
+  await page.goto('/play/garden')
+  await page.getByRole('button', { name: "Let's play" }).click()
+  const parents = await openParents(page)
+  await page.clock.install()
+  await page.clock.pauseAt(new Date())
+  await parents.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
+  await expect(parents).toHaveCount(0)
+  const mode = page.locator('.mode-control[data-mode="kids"] button')
+  await mode.focus()
+  await page.clock.runFor(20)
+  await expect(mode).toBeFocused()
+  await openParents(page)
+  await expect(page.locator('.garden-plant')).toHaveCount(0)
+})
 
 test('one top mode control survives scrolling, backgrounding and direct resume', async ({
   page,

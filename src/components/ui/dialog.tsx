@@ -71,6 +71,17 @@ export function Dialog({
             event.preventDefault()
             requestAnimationFrame(() => {
               if (document.querySelector('[role="dialog"][data-state="open"]')) return
+              // A new interaction may have focused a control while the dialog
+              // unmounted. Never steal that focus with delayed restoration.
+              const active = document.activeElement
+              if (
+                active instanceof HTMLElement &&
+                active !== document.body &&
+                active !== document.documentElement &&
+                active.isConnected &&
+                !active.closest('[inert]')
+              )
+                return
               const scene = document.querySelector<HTMLElement>('.world-surface:not([inert])')
               const previous = invoker.current
               const target =
