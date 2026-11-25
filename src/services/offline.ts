@@ -65,7 +65,7 @@ function isAsset(value: unknown): value is Asset {
   return (
     !value.url.includes('..') &&
     !value.url.startsWith('/') &&
-    /^[\w./-]+\.(html|js|css|mp3|svg|png|webmanifest|woff2|txt|json)$/.test(value.url) &&
+    /^[\w./-]+\.(html|js|css|mp3|svg|png|webp|webmanifest|woff2|txt|json)$/.test(value.url) &&
     (value.revision === null ||
       (typeof value.revision === 'string' && /^[a-f0-9]{32}$/.test(value.revision)))
   )
@@ -184,7 +184,18 @@ export function startOffline() {
     },
     onRegisterError: () => publish({ state: 'failed' }),
   })
+  let hadController = !!navigator.serviceWorker.controller
   navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // The first worker claiming a fresh page is not an update; a later change is.
+    if (hadController) {
+      controlledByUpdate = true
+      if (updateRequested) window.location.reload()
+      else {
+        publish({ updateReady: true })
+        maybeAutoUpdate()
+      }
+    }
+    hadController = true
     void verifyOffline()
   })
   // Browsers look for a new version on navigation only; an installed app can
@@ -203,6 +214,11 @@ export function applyOfflineUpdate() {
   publish({ updating: true })
   if (controlledByUpdate) {
     // Another window already activated the new version.
+    window.location.reload()
+    return
+  }
+  if (!registration?.waiting) {
+    // Nothing is waiting any more, so the newest version is already active.
     window.location.reload()
     return
   }

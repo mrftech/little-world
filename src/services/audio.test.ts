@@ -47,6 +47,9 @@ function setup({ rejectResume = false, deferDecode = false } = {}) {
   vi.spyOn(performance, 'now').mockReturnValue(1000)
   return { audio: new PlayAudio(), sources, resolves, decode, gain }
 }
+/** Six full animal clips, six call-only clips, and the garden and shape effects. */
+const CLIP_COUNT = 131
+
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -55,7 +58,7 @@ describe('shared audio lifecycle', () => {
   it('plays a single immediate cue, drops overlaps, and stops on mute', async () => {
     const { audio, sources, decode, gain } = setup()
     expect(await audio.unlockFromGesture()).toBe(true)
-    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(8))
+    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(CLIP_COUNT))
     await Promise.resolve()
     audio.setEnabled(true)
     expect(audio.requestCue('cow')).toBe('played')
@@ -73,7 +76,7 @@ describe('shared audio lifecycle', () => {
     audio.setEnabled(true)
     expect(audio.requestCue('cow')).toBe('unavailable')
     audio.setEnabled(false)
-    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(8))
+    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(CLIP_COUNT))
     resolves.forEach((resolve) => resolve({} as AudioBuffer))
     await Promise.resolve()
     await Promise.resolve()
@@ -99,7 +102,7 @@ describe('shared audio lifecycle', () => {
     for (const dispose of [false, true]) {
       const { audio, resolves, decode, sources } = setup({ deferDecode: true })
       const preview = audio.previewFromGesture('garden')
-      await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(8))
+      await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(CLIP_COUNT))
       if (dispose) audio.dispose()
       else audio.setEnabled(false)
       resolves.forEach((resolve) => resolve({} as AudioBuffer))
@@ -111,7 +114,7 @@ describe('shared audio lifecycle', () => {
   it('a newer preview supersedes an older pending request', async () => {
     const { audio, resolves, decode, sources } = setup({ deferDecode: true })
     const first = audio.previewFromGesture('garden')
-    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(8))
+    await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(CLIP_COUNT))
     audio.setEnabled(false)
     const second = audio.previewFromGesture('garden')
     resolves.forEach((resolve) => resolve({} as AudioBuffer))

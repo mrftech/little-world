@@ -309,6 +309,28 @@ export function AnimalArtwork({ animal }: { animal: AnimalId }) {
   )
 }
 
+/** A leafy bush a friend pops up from, like the flap in a peekaboo book. */
+export function MeadowBush() {
+  return (
+    <svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMax meet" fill="none" aria-hidden="true">
+      <path
+        d="M10 150C-8 112 14 78 46 82 44 44 86 26 112 50c18-34 72-28 78 10 34-10 58 26 40 90Z"
+        fill="#7fae6d"
+        stroke="#3f6a3a"
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M34 150c-10-26 6-48 30-44 2-28 34-38 52-18 16-22 52-14 54 14 24-4 38 20 28 48Z"
+        fill="#95c07f"
+      />
+      <circle cx="70" cy="112" r="6" fill="#ea957d" />
+      <circle cx="150" cy="100" r="6" fill="#fff3c9" />
+      <circle cx="188" cy="126" r="5" fill="#ea957d" />
+    </svg>
+  )
+}
+
 export function ShapeArtwork({
   kind = 'circle',
   color = '#d8886e',
@@ -349,10 +371,7 @@ export function WorldArtwork({ world }: { world: string }) {
           '#9b84b8',
           '#c97b98',
         ].map((color, index) => (
-          <span
-            key={color}
-            style={{ height: `${100 - index * 5.5}%`, backgroundColor: color }}
-          />
+          <span key={color} style={{ height: `${100 - index * 5.5}%`, backgroundColor: color }} />
         ))}
       </div>
     )
@@ -368,18 +387,19 @@ export function WorldArtwork({ world }: { world: string }) {
         <span className="preview-grass" />
       </div>
     )
-  if (world === 'shapes') return (
-    <div className="shape-preview">
-      <div className="preview-triangle">
-        <ShapeArtwork kind="triangle" color="#93aa88" />
+  if (world === 'shapes')
+    return (
+      <div className="shape-preview">
+        <div className="preview-triangle">
+          <ShapeArtwork kind="triangle" color="#93aa88" />
+        </div>
+        <div className="preview-square">
+          <ShapeArtwork kind="square" color="#d7b0a2" />
+        </div>
+        <div className="preview-circle">
+          <ShapeArtwork color="#e0bd68" face />
+        </div>
       </div>
-      <div className="preview-square">
-        <ShapeArtwork kind="square" color="#d7b0a2" />
-      </div>
-      <div className="preview-circle">
-        <ShapeArtwork color="#e0bd68" face />
-      </div>
-    </div>
-  )
+    )
   return null
 }

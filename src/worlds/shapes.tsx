@@ -428,8 +428,8 @@ export function Shapes() {
           (friendTool
             ? 'Tap an open spot to invite an animal friend into your shape scene.'
             : selected !== null
-            ? 'Tap a spot to place your shape. Drag it to move it. Arrow keys move it; Escape puts it back.'
-            : 'Choose a labeled shape to add it. Drag a shape to move it. Keyboard: Enter to pick it up, arrows to move.')}
+              ? 'Tap a spot to place your shape. Drag it to move it. Arrow keys move it; Escape puts it back.'
+              : 'Choose a labeled shape to add it. Drag a shape to move it. Keyboard: Enter to pick it up, arrows to move.')}
       </Text>
     </div>
   )

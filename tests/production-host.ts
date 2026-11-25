@@ -14,6 +14,7 @@ export async function createProductionHost(blockAudio = false) {
     '.css': 'text/css',
     '.svg': 'image/svg+xml',
     '.png': 'image/png',
+    '.webp': 'image/webp',
     '.mp3': 'audio/mpeg',
     '.webmanifest': 'application/manifest+json',
     '.woff2': 'font/woff2',

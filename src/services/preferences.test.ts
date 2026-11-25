@@ -34,6 +34,32 @@ describe('local preferences boundary', () => {
       }),
     ).toEqual({ ...DEFAULTS, volume: 0.5, reducedMotion: true, reminderMinutes: 15 })
   })
+  it('keeps the animal view only when it is a known choice', () => {
+    expect(validatePreferences({ schemaVersion: 1, animalView: 'meadow' }).animalView).toBe(
+      'meadow',
+    )
+    expect(validatePreferences({ schemaVersion: 1, animalView: 'one' }).animalView).toBe('one')
+    for (const animalView of ['grid', 3, null, undefined, {}])
+      expect(validatePreferences({ schemaVersion: 1, animalView }).animalView).toBe(
+        DEFAULTS.animalView,
+      )
+    // Records saved before this setting existed still load with the default.
+    expect(validatePreferences({ schemaVersion: 1, animalPack: 'sea' }).animalPack).toBe('sea')
+    for (const animalPack of ['moon', 3, null, undefined, {}])
+      expect(validatePreferences({ schemaVersion: 1, animalPack }).animalPack).toBe(
+        DEFAULTS.animalPack,
+      )
+    expect(validatePreferences({ schemaVersion: 1, muted: true }).animalView).toBe('one')
+  })
+  it('keeps the Find choice count only when it is 2, 3 or 6', () => {
+    for (const findChoices of [2, 3, 6])
+      expect(validatePreferences({ schemaVersion: 1, findChoices }).findChoices).toBe(findChoices)
+    for (const findChoices of [0, 1, 4, 5, 7, '3', null, undefined])
+      expect(validatePreferences({ schemaVersion: 1, findChoices }).findChoices).toBe(
+        DEFAULTS.findChoices,
+      )
+    expect(DEFAULTS.findChoices).toBe(3)
+  })
   it('tolerates broken JSON, oversized records, and unknown schemas without overwriting them', () => {
     for (const raw of [
       '{broken',

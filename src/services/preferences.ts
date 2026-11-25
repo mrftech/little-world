@@ -1,3 +1,7 @@
+import type { HabitatId } from '../domain/animal-catalogue'
+import { DEFAULT_CHOICE_COUNT, type ChoiceCount } from '../domain/find'
+import { DEFAULT_PACK, isPackId } from '../worlds/animal-packs'
+
 export type Preferences = {
   schemaVersion: 1
   muted: boolean
@@ -5,6 +9,12 @@ export type Preferences = {
   reducedMotion: boolean
   largeTargets: boolean
   reminderMinutes: 0 | 10 | 15 | 20
+  /** Animals on screen: one at a time (default), or all six in a meadow. */
+  animalView: 'one' | 'meadow'
+  /** Which place the animals come from: the farm, the sea, the garden bugs and so on. */
+  animalPack: HabitatId
+  /** Find the animal: how many friends to choose from (2, 3 or all 6). */
+  findChoices: ChoiceCount
 }
 export const PREFERENCE_KEY = 'littleworld.preferences.v1'
 export const DEFAULTS: Preferences = {
@@ -14,6 +24,9 @@ export const DEFAULTS: Preferences = {
   reducedMotion: false,
   largeTargets: false,
   reminderMinutes: 0,
+  animalView: 'one',
+  animalPack: DEFAULT_PACK,
+  findChoices: DEFAULT_CHOICE_COUNT,
 }
 
 export function validatePreferences(raw: unknown): Preferences {
@@ -45,6 +58,15 @@ export function validatePreferences(raw: unknown): Preferences {
       typeof value.reminderMinutes === 'number'
         ? (value.reminderMinutes as Preferences['reminderMinutes'])
         : DEFAULTS.reminderMinutes,
+    animalView:
+      value.animalView === 'one' || value.animalView === 'meadow'
+        ? value.animalView
+        : DEFAULTS.animalView,
+    animalPack: isPackId(value.animalPack) ? value.animalPack : DEFAULTS.animalPack,
+    findChoices:
+      value.findChoices === 2 || value.findChoices === 3 || value.findChoices === 6
+        ? value.findChoices
+        : DEFAULTS.findChoices,
   }
 }
 export function loadPreferences(): { value: Preferences; persistent: boolean } {

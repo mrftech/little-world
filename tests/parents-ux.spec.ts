@@ -153,6 +153,9 @@ test('sound preview works in Parents and respects mute and zero volume', async (
   await expect(preview).toBeDisabled()
 })
 
+/** Six full animal clips, six call-only clips, and the garden and shape effects. */
+const CLIP_COUNT = 131
+
 test('a stalled preview times out without losing controls or starting a late sound', async ({
   page,
 }) => {
@@ -174,14 +177,14 @@ test('a stalled preview times out without losing controls or starting a late sou
   await page.goto('/parents')
   const preview = page.getByRole('button', { name: 'Preview sound', exact: true })
   await preview.click()
-  await expect.poll(() => requests).toBe(8)
+  await expect.poll(() => requests).toBe(CLIP_COUNT)
   await expect(preview).toBeDisabled()
   await page.clock.runFor(8100)
   await expect(preview).toBeEnabled()
   const timeout = page.getByRole('status').filter({ hasText: 'Preview did not start.' })
   await expect(timeout).toBeVisible()
   release()
-  await expect.poll(() => responses).toBe(8)
+  await expect.poll(() => responses).toBe(CLIP_COUNT)
   await page.clock.runFor(500)
   await expect(timeout).toBeVisible()
   await expect(page.getByRole('status').filter({ hasText: 'Sound preview played.' })).toHaveCount(0)

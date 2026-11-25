@@ -1,0 +1,34 @@
+LittleWorld animal pictures
+
+cow, sheep, pig, horse, duck and dog, then 117 more (bear, bee, butterfly, camel, cat,
+chicken, crab, deer, dolphin, donkey, elephant, fish, fox, frog, giraffe, goat,
+hippopotamus, kangaroo, ladybug, lion, monkey, mouse, owl, panda, parrot, penguin,
+rabbit, sea-turtle, shark, snail, snake, spider, squirrel, tiger, turtle, whale,
+wolf, zebra, and 48 in a second set: alligator, ant, bat, beaver, bison,
+caterpillar, cheetah, chimpanzee, cricket, crocodile, crow, dragonfly, eagle,
+firefly, fly, goldfish, goose, gorilla, grasshopper, guinea-pig, hamster,
+jaguar, koala, leopard, lizard, octopus, parakeet, peacock, pigeon, polar-bear,
+pony, raccoon, reindeer, rhinoceros, robin, sea-lion, seagull, seahorse, seal,
+skunk, sloth, starfish, swan, toad, tortoise, toucan, turkey, worm), each a
+.webp file.
+
+Created for LittleWorld on 25 November 2026 with an AI image generator
+(ChatGPT image generation, an OpenAI service) from written prompts by the
+project owner. The calm sheet was generated from a text prompt alone; the
+final pictures were generated from that sheet with a request to change only
+the faces. They are illustrations, not photographs.
+
+The 117 later pictures were made on 25 November 2026 in the same way: twenty-one
+sheets of up to six animals in the same gentle style, each requested with a
+transparent background, in the same ChatGPT conversation as the first sheet.
+
+Preparation: the sheet was split into single animals, the background was
+made transparent where the generator had not already, and each animal was placed on a transparent 560 x 500 canvas
+and saved as WebP. No other editing.
+
+Rights: OpenAI's terms state that the user owns the output they generate,
+subject to those terms and applicable law. This is not legal advice; the
+project owner should confirm it before a public release. No third-party
+artwork, licence texts or attribution are required for these files.
+
+Third set (31): aardvark, anteater, baboon, badger, barnacle, beetle, bobcat, capybara, chipmunk, clam, crane, gazelle, gerbil, groundhog, hawk, hummingbird, jay, lemur, lobster, lynx, mosquito, moth, opossum, ostrich, rat, salamander, scorpion, sea-anemone, sea-otter, shrimp, vulture.

@@ -1648,7 +1648,7 @@ p {
   .play-header .parents-button > svg {
     display: none;
   }
-  .control-label {
+  .site-header .control-label {
     display: none;
   }
   .play-header .header-right {

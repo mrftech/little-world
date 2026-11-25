@@ -14,18 +14,18 @@ Use Cloudflare Workers Assets as static hosting. No custom Worker request handle
 
 ## Decisions and assumptions
 
-| ID  | Decision                                                                                      | Reason / consequence                                                                  |
-| --- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| D01 | Four focused worlds; Explore Mode only                                                         | Shared input and offline behavior support a small, coherent set of activities         |
-| D02 | React Router v8 Declarative Mode                                                              | Simple URL routing; no server loaders, actions, SSR, or framework runtime             |
-| D03 | React, TypeScript strict mode, Vite, Cloudflare Vite Plugin                                   | Matches the requested frontend and hosting priorities                                 |
-| D04 | Tailwind CSS and selected shadcn/ui primitives                                                | Accessible shell and parent controls; custom illustrated play scenes                  |
-| D05 | No backend or database, including IndexedDB                                                   | Preferences fit one small local record; no progress or profiles                       |
-| D06 | English content for MVP                                                                       | Proposed scope assumption; no birthdate, age selector, or developmental assessment    |
-| D07 | Two-second Parents hold opens settings directly; non-timed alternatives; no math check or PIN | Reduces accidental taps with one entry gesture and accessible alternatives            |
-| D08 | Offline preparation includes all four worlds                                                 | “Ready offline” has a testable meaning, including audio and lazy chunks               |
-| D09 | No analytics, ads, purchases, cloud AI, or third-party runtime assets                         | Keeps play predictable and the data footprint small                                   |
-| D10 | SVG/DOM scenes first; no game engine                                                          | Bounded scenes can be accessible and fast without another renderer                    |
+| ID  | Decision                                                                                      | Reason / consequence                                                               |
+| --- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| D01 | Four focused worlds; Explore Mode only                                                        | Shared input and offline behavior support a small, coherent set of activities      |
+| D02 | React Router v8 Declarative Mode                                                              | Simple URL routing; no server loaders, actions, SSR, or framework runtime          |
+| D03 | React, TypeScript strict mode, Vite, Cloudflare Vite Plugin                                   | Matches the requested frontend and hosting priorities                              |
+| D04 | Tailwind CSS and selected shadcn/ui primitives                                                | Accessible shell and parent controls; custom illustrated play scenes               |
+| D05 | No backend or database, including IndexedDB                                                   | Preferences fit one small local record; no progress or profiles                    |
+| D06 | English content for MVP                                                                       | Proposed scope assumption; no birthdate, age selector, or developmental assessment |
+| D07 | Two-second Parents hold opens settings directly; non-timed alternatives; no math check or PIN | Reduces accidental taps with one entry gesture and accessible alternatives         |
+| D08 | Offline preparation includes all four worlds                                                  | “Ready offline” has a testable meaning, including audio and lazy chunks            |
+| D09 | No analytics, ads, purchases, cloud AI, or third-party runtime assets                         | Keeps play predictable and the data footprint small                                |
+| D10 | SVG/DOM scenes first; no game engine                                                          | Bounded scenes can be accessible and fast without another renderer                 |
 
 These are explicit design choices for review, not claims that the user already approved every detail. English, the world count, and the parent access mechanism can be changed before implementation without changing the architecture. Nothing in this blueprint authorizes expanding into backend features.
 
@@ -46,8 +46,8 @@ If documents conflict, the PRD owns scope, the domain model owns behavior and nu
 | M0 — Blueprint           | This document set                                                | Scope, assumptions, acceptance criteria, sources, and implementation boundaries are explicit                 |
 | M1 — Foundation          | React SPA, routes, shell, preferences, accessible parent panel   | Clean install/build/typecheck; deep links work; corrupted storage falls back safely                          |
 | M2 — Vertical slice      | Garden, shared input admission, bounded effects, audio lifecycle | Keyboard, mouse, touch, mute, reduced motion, and pause tested on one real desktop and one real touch device |
-| M3 — Content             | Animals and Shapes using the same shared services                | The first three worlds meet their activity criteria; no duplicate input/audio subsystem                     |
-| M3b — Rhythm              | Pentatonic notes and three synthesized instruments               | Rhythm Room uses the same input, audio, mute, volume, and pause services                                     |
+| M3 — Content             | Animals and Shapes using the same shared services                | The first three worlds meet their activity criteria; no duplicate input/audio subsystem                      |
+| M3b — Rhythm             | Pentatonic notes and three synthesized instruments               | Rhythm Room uses the same input, audio, mute, volume, and pause services                                     |
 | M4 — Offline and hosting | Manifest, full precache, update prompt, static-host preview      | Cold offline reload and every world work; interrupted download and update are tested                         |
 | M5 — Release candidate   | Device validation, safety help, accessibility review             | PRD criteria traced to evidence; all release blockers cleared                                                |
 

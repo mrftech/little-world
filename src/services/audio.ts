@@ -1,9 +1,17 @@
+import { FRIEND_IDS, type FriendId } from '../domain/friends'
 import { ANIMALS, LIMITS } from '../domain/rules'
 
-export type CueId = (typeof ANIMALS)[number] | 'garden' | 'shape'
+export type AnimalCueId = (typeof ANIMALS)[number]
+/** `<animal>-call` is the animal's call alone, with no spoken name. */
+export type CueId = FriendId | `${AnimalCueId}-call` | 'garden' | 'shape'
 export type CueResult = 'played' | 'suppressed' | 'unavailable'
 export type RhythmInstrument = 'marimba' | 'kalimba' | 'chimes'
-const CUES: CueId[] = [...ANIMALS, 'garden', 'shape']
+const CUES: CueId[] = [
+  ...FRIEND_IDS,
+  ...ANIMALS.map((id) => `${id}-call` as const),
+  'garden',
+  'shape',
+]
 type NoteVoice = { oscillators: OscillatorNode[]; remaining: number; envelope: GainNode }
 const NOTE_TIMBRES: Record<
   RhythmInstrument,
@@ -129,12 +137,7 @@ export class PlayAudio {
     return 'played'
   }
   requestNote(frequency: number, instrument: RhythmInstrument): CueResult {
-    if (
-      !Number.isFinite(frequency) ||
-      !this.enabled ||
-      this.muted ||
-      this.volume === 0
-    )
+    if (!Number.isFinite(frequency) || !this.enabled || this.muted || this.volume === 0)
       return 'suppressed'
     const context = this.context
     const output = this.gain

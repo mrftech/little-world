@@ -44,14 +44,14 @@ Essential limitations must also appear in bundled local help so caregivers are n
 
 ## Evidence classification
 
-| Statement class                                                          | Status                                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| User priorities: simple MVP, no DB/backend, requested stack              | Explicit user request                                              |
-| Four worlds, English, Explore Mode, Parents hold, performance caps      | Proposed design decisions, including the approved Rhythm Room addition |
-| Router v8 availability and browser/hosting capability                    | Checked in the official references above                           |
-| Cloudflare + PWA plugin build compatibility                              | Not tested; M1/M4 integration evidence required                    |
-| Actual input latency, sound comfort, offline behavior, access control UX | Not tested; release evidence required                              |
-| OS containment of a configured device                                    | Not tested; external setup and physical-device validation required |
-| Educational effectiveness                                                | Hypothesis; no validated outcome claim                             |
+| Statement class                                                          | Status                                                                 |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| User priorities: simple MVP, no DB/backend, requested stack              | Explicit user request                                                  |
+| Four worlds, English, Explore Mode, Parents hold, performance caps       | Proposed design decisions, including the approved Rhythm Room addition |
+| Router v8 availability and browser/hosting capability                    | Checked in the official references above                               |
+| Cloudflare + PWA plugin build compatibility                              | Not tested; M1/M4 integration evidence required                        |
+| Actual input latency, sound comfort, offline behavior, access control UX | Not tested; release evidence required                                  |
+| OS containment of a configured device                                    | Not tested; external setup and physical-device validation required     |
+| Educational effectiveness                                                | Hypothesis; no validated outcome claim                                 |
 
 No source is evidence that the current repository contains a running product.

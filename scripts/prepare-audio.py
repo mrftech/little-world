@@ -1,7 +1,16 @@
-"""Combine local SAPI names with original, gentle synthesized animal imitations.
+"""Combine spoken animal names with original, gentle synthesized animal imitations.
 
-Prototype content: human listening and distribution-license review are still required.
-Uses Python standard library and ffmpeg; no cloud or runtime speech dependency.
+Usage: python scripts/prepare-audio.py <folder with cow.wav ... dog.wav> <output folder>
+
+The names are any speech WAVs, one per animal. The current ones come from the
+open Kokoro model, voice af_bella (see scripts/generate-voice-kokoro.py). The
+imitations are generated here from simple tones: they are placeholders until
+real animal recordings are built with scripts/build-animal-audio.py.
+
+Writes <animal>.mp3 (name, short pause, call) and <animal>-call.mp3 (the call
+alone, for Find the animal), plus the garden and shape effects. Human listening
+review is still required. Uses the Python standard library and ffmpeg; no cloud
+or runtime speech dependency.
 """
 import array
 import math
@@ -13,6 +22,10 @@ import wave
 
 scratch, output = map(pathlib.Path, sys.argv[1:])
 rate = 24000
+# Leading and trailing silence is trimmed from each name, and the name is scaled to a
+# calm, even peak so every voice sits comfortably above the quieter call.
+TRIM = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse'
+NAME_PEAK = 0.5
 random.seed(7)
 
 def tone(kind, length):
@@ -50,11 +63,15 @@ for kind in ['cow','sheep','pig','horse','duck','dog','garden','shape']:
     samples = []
     if kind not in ['garden','shape']:
         converted = scratch / f'{kind}-name.wav'
-        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(scratch / f'{kind}.wav'),'-ar',str(rate),'-ac','1',str(converted)], check=True)
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(scratch / f'{kind}.wav'),'-af',TRIM,'-ar',str(rate),'-ac','1',str(converted)], check=True)
         with wave.open(str(converted), 'rb') as clip:
             samples = list(array.array('h', clip.readframes(clip.getnframes())))
+        peak = max((abs(sample) for sample in samples), default=0)
+        if peak:
+            samples = [int(sample * NAME_PEAK * 32767 / peak) for sample in samples]
         samples += [0] * int(rate * .08)
-    samples += tone(kind, .88 if kind not in ['garden','shape'] else .3)
+    call = tone(kind, .88 if kind not in ['garden','shape'] else .3)
+    samples += call
     path = scratch / f'{kind}-composite.wav'
     with wave.open(str(path),'wb') as clip:
         clip.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
@@ -62,3 +79,9 @@ for kind in ['cow','sheep','pig','horse','duck','dog','garden','shape']:
     if len(samples) / rate > 3:
         raise ValueError(f'{kind}: longer than the 3-second budget')
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(path),'-codec:a','libmp3lame','-b:a','64k',str(output / f'{kind}.mp3')], check=True)
+    if kind not in ['garden','shape']:
+        call_path = scratch / f'{kind}-call.wav'
+        with wave.open(str(call_path),'wb') as clip:
+            clip.setparams((1, 2, rate, 0, 'NONE', 'not compressed'))
+            clip.writeframes(array.array('h', call).tobytes())
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(call_path),'-codec:a','libmp3lame','-b:a','64k',str(output / f'{kind}-call.mp3')], check=True)

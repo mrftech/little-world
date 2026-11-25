@@ -33,27 +33,3 @@ export function SceneSky() {
     </div>
   )
 }
-
-export function FarmBackdrop() {
-  return (
-    <div className="farm-backdrop" aria-hidden="true">
-      <SceneSky />
-      <svg className="farm-landscape" viewBox="0 0 1600 900" preserveAspectRatio="none" fill="none">
-        <path d="M0 460Q500 340 1000 445T1600 430V900H0Z" fill="#b7ce90" />
-        <path d="M0 740Q650 650 1050 735T1600 655V900H0Z" fill="#91b77b" />
-        <g stroke="#ecddb0" strokeWidth="13" strokeLinecap="square">
-          <path d="m-40 735 480 36m-480 15 480 36m740-67 500-42m-500 94 500-42" />
-          <path d="m45 705-5 134m94-126-4 132m94-124-3 132m103-123-5 132m900-133 5 133m98-142 5 133m98-141 5 133m98-141 5 133" />
-        </g>
-      </svg>
-      <svg className="farm-barn" viewBox="0 0 240 280" fill="none">
-        <path d="M28 112h184v165H28Z" fill="#d89573" />
-        <path d="M16 116 120 20l104 96Z" fill="#b96f5f" />
-        <path d="M78 277V177q42-50 84 0v100" fill="#f0dcad" />
-        <path d="M91 277v-97q29-32 58 0v97" fill="#996b51" />
-        <circle cx="120" cy="140" r="16" fill="#ebbb86" />
-        <path d="M32 120v153m176-153v153" stroke="#c38365" strokeWidth="7" />
-      </svg>
-    </div>
-  )
-}

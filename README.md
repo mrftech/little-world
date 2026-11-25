@@ -61,7 +61,7 @@ The browser tests use the built Cloudflare preview, desktop and touch viewports,
 
 `pnpm run deploy` builds and targets **Cloudflare Workers Assets** using the generated Wrangler configuration. It requires the intended Cloudflare account access. No custom Worker request handler or database bindings are configured. Confirm the production account and hostname with the release owner before deployment; they are not tracked in this repository.
 
-Illustrations and sound effects are local, original source assets. Animal name recordings are local Windows SAPI prototype speech followed by synthesized animal imitations. They are functional prototype media; listening review and speech redistribution-rights review remain before a public release. See the [asset inventory](docs/asset-inventory.md). The app uses no browser/cloud speech API.
+Illustrations and sound effects are local, original source assets. Animal names are spoken by the open-source Kokoro text-to-speech model (voice `af_bella`, Apache 2.0 weights), generated once offline and shipped as small audio files; the app never loads the model. The animal calls are still simple synthesized imitations, to be replaced by real animal recordings. Listening review remains before a public release. See the [asset inventory](docs/asset-inventory.md). The app uses no browser/cloud speech API.
 
 Fullscreen and the Parents hold help inside the app; OS shortcuts and device gestures can still leave it. The normal mouse cursor remains available. The offline Grown-up guide explains installation, browser-owned exit controls, and caregiver setup for Guided Access, Android app pinning, and Windows Assigned Access. Device containment requires external caregiver configuration; the app cannot enable or verify it.
 

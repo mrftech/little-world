@@ -14,7 +14,9 @@ import { Button } from './ui/button'
 import { ConfirmPanel } from './ui/confirm-panel'
 import { Dialog } from './ui/dialog'
 import { Field } from './ui/field'
+import { findPack, isPackId, PACKS } from '../worlds/animal-packs'
 import { Select } from './ui/select'
+import { SegmentedControl } from './ui/segmented-control'
 import { SettingsSection } from './ui/settings-section'
 import { Link } from './ui/link'
 import { Slider } from './ui/slider'
@@ -260,6 +262,70 @@ export function ParentPanel({ onClose }: { onClose: () => void }) {
                     </Text>
                   )}
                 </SettingsSection>
+                <SettingsSection title="Animal world">
+                  <Field
+                    id="animal-place"
+                    label="Place to visit"
+                    description="Which animal friends are here. The farm has animals with recorded sounds; other places say each animal's name. The Visit button on the play screen moves to the next place."
+                  >
+                    <Select
+                      id="animal-place"
+                      value={findPack(preferences.animalPack).id}
+                      labelledBy="animal-place-label"
+                      describedBy="animal-place-description"
+                      options={PACKS.map((pack) => ({
+                        value: pack.id,
+                        label: `${pack.title} (${pack.friends.length})`,
+                      }))}
+                      onValueChange={(value) => {
+                        if (isPackId(value)) setPreferences({ animalPack: value })
+                      }}
+                    />
+                  </Field>
+                  <Field
+                    id="animal-view"
+                    label="Animals on screen"
+                    className="animal-view-setting"
+                    description="One friend at a time is calmest and best for the youngest. Together shows up to six friends at once, so older children or brothers and sisters can explore side by side."
+                  >
+                    <SegmentedControl
+                      id="animal-view"
+                      label="Animals on screen"
+                      labelledBy="animal-view-label"
+                      describedBy="animal-view-description"
+                      value={preferences.animalView}
+                      options={[
+                        { value: 'one', label: 'One friend' },
+                        { value: 'meadow', label: 'Together' },
+                      ]}
+                      onValueChange={(value) =>
+                        setPreferences({ animalView: value === 'meadow' ? 'meadow' : 'one' })
+                      }
+                    />
+                  </Field>
+                  <Field
+                    id="find-choices"
+                    label="Find the animal: choices"
+                    className="animal-view-setting"
+                    description="How many friends to pick from when listening for a mystery sound. Two is easiest; all six is the biggest challenge."
+                  >
+                    <SegmentedControl
+                      id="find-choices"
+                      label="Find the animal: choices"
+                      labelledBy="find-choices-label"
+                      describedBy="find-choices-description"
+                      value={String(preferences.findChoices)}
+                      options={[
+                        { value: '2', label: 'Two' },
+                        { value: '3', label: 'Three' },
+                        { value: '6', label: 'All six' },
+                      ]}
+                      onValueChange={(value) =>
+                        setPreferences({ findChoices: value === '2' ? 2 : value === '6' ? 6 : 3 })
+                      }
+                    />
+                  </Field>
+                </SettingsSection>
                 <SettingsSection title="Movement & breaks">
                   <Field
                     id="Bigger-targets"
@@ -338,7 +404,7 @@ export function ParentPanel({ onClose }: { onClose: () => void }) {
                   </div>
                   {confirmReset && (
                     <ConfirmPanel
-                      description={`Reset sound, movement and reminders? Offline files and your current play will stay.${native ? ' Kid Mode will not change.' : ''}`}
+                      description={`Reset sound, movement, reminders and the animal choices? Offline files and your current play will stay.${native ? ' Kid Mode will not change.' : ''}`}
                       cancelLabel="Keep settings"
                       confirmLabel="Reset"
                       onCancel={() => {
@@ -360,8 +426,8 @@ export function ParentPanel({ onClose }: { onClose: () => void }) {
                 {!native && (
                   <SettingsSection title="Windows app">
                     <Text variant="support">
-                      Check the release page for a Windows download, version notes and
-                      installation steps.
+                      Check the release page for a Windows download, version notes and installation
+                      steps.
                     </Text>
                     <Link
                       className="desktop-download-link"

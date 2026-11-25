@@ -40,7 +40,7 @@ Play worlds occupy the entire viewport, edge to edge. No marketing header, page 
 
 **Background and return.** Switching apps, hiding the page, losing focus, or leaving active element fullscreen pauses and stops sound. Explicit Resume retries audio and the launch-aware display policy; merely returning does neither. World switches use that same policy. A caregiver may explicitly request fullscreen from parent settings, including from an installed standalone window. Closing parent UI still requires Resume. End play releases element fullscreen and Keyboard Lock, leaving the installed window open.
 
-**Finish.** A caregiver selects End play in the parent panel. New play inputs stop; the scene settles within two seconds, or immediately with reduced motion. Welcome offers a gentle off-screen suggestion such as “Let's find a real leaf.” No replay countdown, guilt text, or autoplay restart.
+**Finish.** A caregiver selects End play in the parent panel. New play inputs stop and a shared wind-down fills the viewport: the sun sets, the moon and stars appear, and a card reads “The little world is going to sleep.” with that world's off-screen suggestion, such as finding a real leaf. It lasts about five seconds, or about three as a still dusk scene with reduced motion, then returns to welcome. The wind-down is world-agnostic; each world supplies only its suggestion. No replay countdown, guilt text, or autoplay restart.
 
 **Offline return.** A previously prepared build opens at welcome without internet. Start and all four worlds work. Installation is optional and does not substitute for preparation. If a needed asset is missing, show a quiet parent notice and retry guidance rather than claiming the world is fully available offline.
 
@@ -53,7 +53,7 @@ Play worlds occupy the entire viewport, edge to edge. No marketing header, page 
 | Garden                        | Large soil area; bounded plants; shared play controls                      | Idle, growing, selected/highlighted plant, paused                            |
 | Animals                       | Six stable animal targets with labels and highlights                       | Idle, response, audio unavailable, paused                                    |
 | Shapes                        | Three shape palette buttons, scene, broom, shared controls                 | Idle, selected shape, moving, paused                                         |
-| Rhythm Room                   | Eight note bars, three instrument choices, shared controls                  | Ready, note playing, instrument selected, muted, paused                      |
+| Rhythm Room                   | Eight note bars, three instrument choices, shared controls                 | Ready, note playing, instrument selected, muted, paused                      |
 | Pause                         | Large Resume, chooser option, Parents, mute                                | Manual pause, focus/visibility pause, reminder                               |
 | Parent panel                  | Sound/motion/reminder, local status, help, reset preferences, End play     | Saving locally, write failure, offline retry                                 |
 | Not found / recoverable error | Friendly message, welcome/chooser action                                   | Invalid URL, scene failure, unavailable asset                                |
@@ -100,7 +100,7 @@ Use `touch-action: none` only inside the direct-manipulation scene and on the ho
 
 The hold primitive drives one scoped CSS progress value from `requestAnimationFrame`, without a React render per frame. Announce start, cancellation, and completion, never percentages on every frame. The ring is functional feedback and has no looping decoration or animated reset. Browser fullscreen/Keyboard Lock hints and native emergency-exit timing remain browser-owned; do not draw an app progress meter claiming to match them.
 
-At 360×640, stack chooser cards; within play, six animal targets use a responsive three-column/two-row scene. At 640×360 and larger viewports, adapt the positions and object sizes while keeping the scene equal to the full viewport. No play-page scrolling is needed. Floating controls respect safe-area insets. Parent content can scroll internally and reflow for text zoom. All existing entities remain within the scene after resize.
+At 360×640, stack chooser cards; within play, Animals shows one large animal picture with its neighbours standing at the screen edges; the picture is dragged sideways to browse. At 640×360 and larger viewports, adapt the positions and object sizes while keeping the scene equal to the full viewport. No play-page scrolling is needed. Floating controls respect safe-area insets. Parent content can scroll internally and reflow for text zoom. All existing entities remain within the scene after resize.
 
 ## Caregiver copy and safety help
 

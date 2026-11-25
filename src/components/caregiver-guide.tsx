@@ -106,7 +106,13 @@ export function CaregiverGuide() {
         </Text>
         <Text>
           In Shapes, wonder aloud about what the shapes might become, then invite an animal friend
-          into the picture. In Animals, try making a sound together; in the Garden, look for a
+          into the picture. In Animals, try making a sound together. The button beside the world
+          name opens a small tray: choose a place (the farm, pets, safari, forest, jungle, birds,
+          the sea, garden bugs, reptiles or frogs), and how to look. One shows a friend at a time.
+          Together shows a small group on one screen for older children and brothers and sisters to
+          share; Next brings the next group. Watch runs one calm pass through the friends and then
+          stops. On the farm, Find plays a mystery animal sound for older children to track down;
+          there is no score, and a mistaken tap is just another hello. In the Garden, look for a
           flower or leaf nearby.
         </Text>
         <Text>
@@ -126,7 +132,19 @@ export function CaregiverGuide() {
         <Text>
           {native
             ? 'Keyboard protection starts when you enter Kid Mode; it is not a saved preference. The bundled app sends no play history. Official help links open your browser.'
-            : 'The hosting provider receives normal web requests and connection metadata. The app sends no play history. An app update waits until every LittleWorld window closes.'}
+            : 'The hosting provider receives normal web requests and connection metadata. The app sends no play history. An app update applies on the welcome screen when no one is playing.'}
+        </Text>
+      </Disclosure>
+      <Disclosure title="Pictures & sounds credits">
+        <Text>
+          The animal pictures were made for LittleWorld with an AI image tool and prepared by the
+          project. They are illustrations, not photographs, and are not copied from other artists.
+        </Text>
+        <Text>
+          The spoken animal names use an open-source text-to-speech voice (Kokoro, voice af_bella,
+          Apache 2.0), made once on a computer and saved as small audio files. The farm animals also
+          make simple synthesized sounds, which will be replaced by real animal recordings, credited
+          here. The other animals say only their names for now.
         </Text>
       </Disclosure>
     </div>

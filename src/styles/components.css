@@ -8,27 +8,70 @@
   max-width: calc(100vw - 24px);
   pointer-events: auto;
 }
+/* The Kids / Parents switch. It is a small two-position switch: the highlight sits
+   on the mode we are in, and holding the button pushes it across to the other one,
+   so the hold shows its own progress. Quiet on purpose: it is for the grown-up. */
 .mode-control > .mode-toggle {
   width: 100%;
   min-height: 48px;
-  padding: 10px 14px;
+  padding: 4px 10px 4px 8px;
   gap: 8px;
-  border-color: #98aa91;
-  background: #fffdf6;
-  box-shadow: 0 3px 0 #405a3e16;
+  border: 1px solid #b6c4ae;
+  border-radius: 999px;
+  background: #fffdf6ec;
+  box-shadow: none;
+}
+.mode-toggle .hold-ring {
+  display: none;
+}
+.mode-toggle .hold-button-icon {
+  width: 22px;
+  height: 22px;
+  color: #5d7a4f;
+}
+.mode-switch {
+  --from: 0;
+  --to: 1;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  border-radius: 999px;
+}
+.mode-switch[data-active='parents'] {
+  --from: 1;
+  --to: 0;
+}
+.mode-thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50%;
+  border-radius: 999px;
+  background: #dbe9d1;
+  box-shadow: inset 0 0 0 2px #7d9a6c;
+  transform: translateX(
+    calc(100% * (var(--from) + (var(--to) - var(--from)) * var(--hold-progress)))
+  );
+}
+.mode-toggle[data-hold-state='idle'] .mode-thumb {
+  transition: transform 0.25s ease;
+}
+.mode-option {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 12px;
+  color: #6b7a66;
+  white-space: nowrap;
+}
+.mode-option.mode-current {
+  color: #27432f;
 }
 .mode-toggle:focus-visible {
   outline: 3px solid var(--green);
   outline-offset: 3px;
-}
-.mode-choice {
-  color: var(--muted);
-}
-.mode-current {
-  color: var(--green);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
 }
 .mode-control > [role]:not(.sr-only) {
   max-width: min(26rem, calc(100vw - 24px));
@@ -90,8 +133,44 @@
   }
 }
 @media (max-width: 600px) {
-  .mode-hold-hint {
+  /* A phone shows only the mode we are in; the hold fills it from the left. */
+  .mode-control > .mode-toggle {
+    justify-content: center;
+    gap: 7px;
+    padding-inline: 14px 12px;
+  }
+  /* Both words share one cell, so the pill is as wide as the longer one and never
+     changes width when the mode does; only the current word is seen. */
+  .mode-switch {
+    grid-template-columns: 1fr;
+  }
+  .mode-option {
+    grid-area: 1 / 1;
+    padding: 0;
+    /* Next to the icon, not centred in the wider cell. */
+    place-items: center start;
+  }
+  .mode-option:not(.mode-current) {
+    visibility: hidden;
+  }
+  /* One flat pill: no highlight inside it, the word is the mode. */
+  .mode-thumb {
     display: none;
+  }
+  /* The hold fills the whole pill from the left. */
+  .mode-control > .mode-toggle {
+    position: relative;
+    overflow: hidden;
+  }
+  .mode-control > .mode-toggle::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% * var(--hold-progress));
+    background: #cfe2c3;
+  }
+  .mode-control > .mode-toggle > * {
+    position: relative;
   }
 }
 .ui-scroll-region {

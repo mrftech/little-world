@@ -1,22 +1,8 @@
-# Local prototype media preparation. No network or cloud speech services.
+# Local app-icon generation. No network. The animal audio is no longer made here:
+# the names come from Kokoro (scripts/generate-voice-kokoro.py) and are mixed by
+# scripts/prepare-audio.py, so this script must not overwrite public/audio.
 $ErrorActionPreference = 'Stop'
 $taskRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$scratch = Join-Path $taskRoot 'artifacts\audio-source'
-$audioOutput = Join-Path $taskRoot 'public\audio'
-New-Item -ItemType Directory -Path $scratch, $audioOutput -Force | Out-Null
-Add-Type -AssemblyName System.Speech
-$speaker = [System.Speech.Synthesis.SpeechSynthesizer]::new()
-$speaker.SelectVoice('Microsoft Zira Desktop')
-$speaker.Rate = -1
-$speaker.Volume = 80
-foreach ($animal in @('cow','sheep','pig','horse','duck','dog')) {
-  $speaker.SetOutputToWaveFile((Join-Path $scratch "$animal.wav"))
-  $speaker.Speak($animal)
-  $speaker.SetOutputToNull()
-}
-$speaker.Dispose()
-python (Join-Path $PSScriptRoot 'prepare-audio.py') $scratch $audioOutput
-if ($LASTEXITCODE -ne 0) { throw 'Audio preparation failed' }
 
 Add-Type -AssemblyName System.Drawing
 foreach ($size in @(192,512)) {

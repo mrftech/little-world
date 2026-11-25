@@ -1,14 +1,5 @@
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import {
-  Flower2,
-  Grid2X2,
-  Leaf,
-  Music2,
-  Pause,
-  PawPrint,
-  RotateCcw,
-  Shapes as ShapesIcon,
-} from 'lucide-react'
+import { Grid2X2, Leaf, Pause, RotateCcw } from 'lucide-react'
 import {
   BrowserRouter,
   Routes,
@@ -29,25 +20,9 @@ import { Dialog } from '../components/ui/dialog'
 import { Link } from '../components/ui/link'
 import { Text, Heading } from '../components/ui/typography'
 import { Chooser, NotFound, Parents, SoundButton, Welcome } from '../pages'
-import { isWorldId, isWorldPath, WORLDS, type WorldId } from '../domain/rules'
-import { Garden } from '../worlds/garden'
-import { Animals } from '../worlds/animals'
-import { Shapes } from '../worlds/shapes'
-import { Rhythm } from '../worlds/rhythm'
+import { isWorldPath } from '../domain/rules'
+import { findWorld, WORLD_REGISTRY } from '../worlds/registry'
 import { requestPlayFullscreen } from '../services/fullscreen'
-
-const WORLD_NAMES: Record<WorldId, string> = {
-  garden: 'Garden',
-  animals: 'Animals',
-  shapes: 'Shapes',
-  rhythm: 'Rhythm',
-}
-const WORLD_ICONS = {
-  garden: Flower2,
-  animals: PawPrint,
-  shapes: ShapesIcon,
-  rhythm: Music2,
-} satisfies Record<WorldId, typeof Flower2>
 
 function Header({ playing }: { playing: boolean }) {
   const { pause, started } = usePlay()
@@ -89,10 +64,11 @@ function PlayScreen() {
   const { started, paused, audioUnavailable, pause } = usePlay()
   const [revision, setRevision] = useState(0)
   const navigate = useNavigate()
-  if (!isWorldId(worldId)) return <NotFound />
-  if (!started) return <Welcome />
-  const world = WORLDS.find((item) => item.id === worldId)
+  const world = findWorld(worldId)
   if (!world) return <NotFound />
+  if (!started) return <Welcome />
+  const Scene = world.Scene
+  const Tools = world.Tools
   return (
     <main
       id="main-content"
@@ -105,15 +81,7 @@ function PlayScreen() {
         {world.hint} Press Escape to pause and reach the play controls.
       </Text>
       <div className="play-world-wrapper" inert={!!paused} key={`${worldId}-${revision}`}>
-        {worldId === 'garden' ? (
-          <Garden />
-        ) : worldId === 'animals' ? (
-          <Animals />
-        ) : worldId === 'shapes' ? (
-          <Shapes />
-        ) : (
-          <Rhythm />
-        )}
+        <Scene />
       </div>
       <div className="play-toolbar" role="group" aria-label="Play controls">
         <div className="play-toolbar-left">
@@ -124,9 +92,7 @@ function PlayScreen() {
             aria-label="Choose another world"
           >
             <Grid2X2 size={18} />
-            <ControlLabel>
-              {WORLD_NAMES[worldId]}
-            </ControlLabel>
+            <ControlLabel>{world.shortName}</ControlLabel>
           </Button>
           <Button
             variant="outline"
@@ -137,6 +103,7 @@ function PlayScreen() {
           >
             <RotateCcw size={20} />
           </Button>
+          {Tools && <Tools />}
         </div>
         <div className="play-toolbar-right">
           <SoundButton />
@@ -146,8 +113,8 @@ function PlayScreen() {
         </div>
       </div>
       <nav className="world-dock" aria-label="Play worlds">
-        {WORLDS.map((item) => {
-          const Icon = WORLD_ICONS[item.id]
+        {WORLD_REGISTRY.map((item) => {
+          const Icon = item.Icon
           return (
             <Button
               variant="plain"
@@ -163,9 +130,7 @@ function PlayScreen() {
               }}
             >
               <Icon size={23} />
-              <ControlLabel>
-                {WORLD_NAMES[item.id]}
-              </ControlLabel>
+              <ControlLabel>{item.shortName}</ControlLabel>
             </Button>
           )
         })}

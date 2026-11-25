@@ -28,6 +28,7 @@ function offlineInventory(): Plugin {
         const publicFiles = [
           ...readdirSync('public/audio').map((name) => `audio/${name}`),
           ...readdirSync('public/fonts').map((name) => `fonts/${name}`),
+          ...readdirSync('public/animals').map((name) => `animals/${name}`),
           'icon.svg',
           'icon-192.png',
           'icon-512.png',
@@ -70,7 +71,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{html,js,css,svg,png,mp3,json,webmanifest,woff2,txt}'],
+        globPatterns: ['**/*.{html,js,css,svg,png,webp,mp3,json,webmanifest,woff2,txt}'],
         globIgnores: ['wrangler.json', 'client/**', '**/*.map'],
         maximumFileSizeToCacheInBytes: 1024 * 1024,
         skipWaiting: false,

@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react'
+import { Lock, LockOpen } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router'
 import { usePlay } from '../app/context'
@@ -27,14 +27,19 @@ export function ModeControl({ onKids }: { onKids?: () => void }) {
         aria-busy={busy}
         disabled={busy}
         label={
-          <>
-            <span className={!parents ? 'mode-current' : 'mode-choice'}>Kids</span>
-            {' / '}
-            <span className={parents ? 'mode-current' : 'mode-choice'}>Parents</span>
-            <span className="mode-hold-hint"> · hold</span>
-          </>
+          <span className="mode-switch" data-active={parents ? 'parents' : 'kids'}>
+            <span className="mode-thumb" aria-hidden="true" />
+            <span className={`mode-option ${!parents ? 'mode-current' : ''}`}>Kids</span>
+            <span className={`mode-option ${parents ? 'mode-current' : ''}`}>Parents</span>
+          </span>
         }
-        icon={<ShieldCheck className="hold-button-symbol" size={18} />}
+        icon={
+          parents ? (
+            <LockOpen className="hold-button-symbol" size={18} />
+          ) : (
+            <Lock className="hold-button-symbol" size={18} />
+          )
+        }
         durationMs={2000}
         onComplete={() => {
           if (!parents) openParents()

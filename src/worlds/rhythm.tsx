@@ -49,7 +49,9 @@ export function Rhythm() {
     playAudioNote(note.frequency, selectedInstrument)
     const id = ++noteSequence.current
     setActive({ index, id })
-    setAnnouncement(`${note.note}, ${INSTRUMENTS.find((item) => item.id === selectedInstrument)?.label}`)
+    setAnnouncement(
+      `${note.note}, ${INSTRUMENTS.find((item) => item.id === selectedInstrument)?.label}`,
+    )
     if (!fromEcho && !echoCancelled.current && echoState === 'your-turn') {
       echoCancelled.current = true
       setEchoState('idle')
@@ -164,7 +166,9 @@ export function Rhythm() {
         </div>
         {visibleEchoState !== 'idle' && (
           <Text variant="support" className="rhythm-echo-prompt" aria-hidden="true">
-            {visibleEchoState === 'listening' ? 'Listen, then it’s your turn' : 'Your turn — any notes!'}
+            {visibleEchoState === 'listening'
+              ? 'Listen, then it’s your turn'
+              : 'Your turn — any notes!'}
           </Text>
         )}
 
@@ -202,7 +206,8 @@ export function Rhythm() {
         aria-live="polite"
         aria-atomic="true"
       >
-        {announcement || 'Tap a colorful note bar, tap an empty spot, or press a key to play a gentle note.'}
+        {announcement ||
+          'Tap a colorful note bar, tap an empty spot, or press a key to play a gentle note.'}
       </Text>
     </>
   )

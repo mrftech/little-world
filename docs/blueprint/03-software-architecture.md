@@ -32,20 +32,20 @@ The hosting Worker product and the browser service worker are different things. 
 
 ## Stack and version policy
 
-| Layer         | Choice                                                    | Boundary                                                        |
-| ------------- | --------------------------------------------------------- | --------------------------------------------------------------- |
-| UI runtime    | React + React DOM, compatible stable 19.x                 | Browser rendering only                                          |
-| Routing       | React Router 8.x, Declarative Mode                        | `BrowserRouter`, routes, links, navigation                      |
-| Language      | TypeScript, strict mode                                   | UI, domain types, build config                                  |
-| Build         | Vite + `@vitejs/plugin-react` + `@cloudflare/vite-plugin` | Local development, build, deployment integration                |
-| Styles        | Tailwind CSS with its Vite integration                    | Shared tokens and responsive layout                             |
-| UI primitives | Selected shadcn/ui source components                      | Buttons, dialogs, slider, switch, alerts; no full dashboard kit |
-| Scenes        | SVG illustrations + semantic DOM controls                 | No Canvas/PixiJS/physics dependency in MVP                      |
+| Layer         | Choice                                                    | Boundary                                                           |
+| ------------- | --------------------------------------------------------- | ------------------------------------------------------------------ |
+| UI runtime    | React + React DOM, compatible stable 19.x                 | Browser rendering only                                             |
+| Routing       | React Router 8.x, Declarative Mode                        | `BrowserRouter`, routes, links, navigation                         |
+| Language      | TypeScript, strict mode                                   | UI, domain types, build config                                     |
+| Build         | Vite + `@vitejs/plugin-react` + `@cloudflare/vite-plugin` | Local development, build, deployment integration                   |
+| Styles        | Tailwind CSS with its Vite integration                    | Shared tokens and responsive layout                                |
+| UI primitives | Selected shadcn/ui source components                      | Buttons, dialogs, slider, switch, alerts; no full dashboard kit    |
+| Scenes        | SVG illustrations + semantic DOM controls                 | No Canvas/PixiJS/physics dependency in MVP                         |
 | Sound         | Shared Web Audio API; bundled clips and synthesized notes | No microphone, speech service, external audio, or background music |
-| Offline       | `vite-plugin-pwa`, Workbox `generateSW`                   | One generated service worker, full core precache                |
-| Preferences   | Validated localStorage adapter                            | No IndexedDB or database library                                |
-| Hosting       | Cloudflare Workers Assets                                 | Static asset delivery and SPA fallback                          |
-| Tests         | Vitest, React Testing Library, Playwright, axe-core       | Rules, interactions, browser flows, accessibility checks        |
+| Offline       | `vite-plugin-pwa`, Workbox `generateSW`                   | One generated service worker, full core precache                   |
+| Preferences   | Validated localStorage adapter                            | No IndexedDB or database library                                   |
+| Hosting       | Cloudflare Workers Assets                                 | Static asset delivery and SPA fallback                             |
+| Tests         | Vitest, React Testing Library, Playwright, axe-core       | Rules, interactions, browser flows, accessibility checks           |
 
 React Router's current upgrade guide specifies Node 22.22+ and React/React DOM 19.2.7+ for v8. Use a maintained Node LTS release satisfying all chosen packages, and compatible stable package versions; pin the actual resolved versions and package manager in M1. Do not invent a lockfile or claim that a dependency combination has been tested here. [React Router minimums](https://reactrouter.com/upgrading/v7), [Vite requirements](https://vite.dev/guide/).
 

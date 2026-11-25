@@ -17,21 +17,27 @@ import {
   type Preferences,
 } from '../services/preferences'
 
+import { DEFAULT_WIND_DOWN_PROMPT, findWorld } from '../worlds/registry'
 import { PlayContext, type PlayContextValue, type PauseReason } from './context'
+
+/** The sunset plays in full; with reduced motion a still dusk scene stays just
+ * long enough to read the caregiver prompt. Keep in step with wind-down CSS. */
+const WIND_DOWN_MS = 5200
+const WIND_DOWN_STILL_MS = 3200
 
 export function PlayProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const navigate = useNavigate()
   const activePath =
-    (location.state as { backgroundLocation?: { pathname?: string } } | null)
-      ?.backgroundLocation?.pathname ?? location.pathname
+    (location.state as { backgroundLocation?: { pathname?: string } } | null)?.backgroundLocation
+      ?.pathname ?? location.pathname
   const [initial] = useState(loadPreferences)
   const [preferences, updatePreferences] = useState(initial.value)
   const [persistent, setPersistent] = useState(initial.persistent)
   const [started, setStarted] = useState(false)
   const [paused, setPaused] = useState<PauseReason>(null)
   const [ending, setEnding] = useState(false)
-  const [endingPrompt, setEndingPrompt] = useState('A whole world is waiting outside, too.')
+  const [endingPrompt, setEndingPrompt] = useState(DEFAULT_WIND_DOWN_PROMPT)
   const [audioUnavailable, setAudioUnavailable] = useState(false)
   const [enteringKids, setEnteringKids] = useState(false)
   const [kidModeError, setKidModeError] = useState('')
@@ -111,14 +117,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     setDesktopPlaying(false)
     audioRef.current?.setEnabled(false)
     setEnding(true)
-    const worldId = activePath.split('/')[2]
-    const prompts: Record<string, string> = {
-      garden: 'Can you find a leaf, flower, or tiny sprout together?',
-      animals: 'What animal would you like to say hello to outside?',
-      shapes: 'Can you spot a circle, square, or triangle nearby?',
-      rhythm: 'Can you tap a little rhythm on your knees together?',
-    }
-    setEndingPrompt(prompts[worldId] ?? 'A whole world is waiting outside, too.')
+    setEndingPrompt(findWorld(activePath.split('/')[2])?.windDownPrompt ?? DEFAULT_WIND_DOWN_PROMPT)
     setPaused(null)
     navigate('/')
     exitPlayFullscreen()
@@ -129,7 +128,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
         activeTime.current = 0
         reminderShown.current = false
       },
-      osReduced || preferences.reducedMotion ? 0 : 1200,
+      osReduced || preferences.reducedMotion ? WIND_DOWN_STILL_MS : WIND_DOWN_MS,
     )
   }, [activePath, navigate, osReduced, preferences.reducedMotion])
   const setPreferences = useCallback(
@@ -159,9 +158,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     if (entryPending.current) pause()
   }, [location.key, pause])
   useEffect(() => {
-    setDesktopPlaying(
-      started && !paused && !ending && isWorldPath(location.pathname),
-    )
+    setDesktopPlaying(started && !paused && !ending && isWorldPath(location.pathname))
     return () => setDesktopPlaying(false)
   }, [started, paused, ending, location.pathname])
   useEffect(() => {

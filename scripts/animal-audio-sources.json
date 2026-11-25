@@ -1,0 +1,41 @@
+{
+  "note": "Sources used to build public/audio/<animal>.mp3 and <animal>-call.mp3. The spoken names come from Kokoro (scripts/generate-voice-kokoro.py); the calls are open recordings from Wikimedia Commons. Put the name WAVs and the downloaded call files in one folder, then run scripts/build-animal-audio.py. Every clip is a spoken name followed by a real call.",
+  "voice": {
+    "speaker": "Kokoro 82M v1.0, voice af_bella, speed 0.9 (hexgrad/Kokoro-82M)",
+    "license": "Apache 2.0 weights; synthetic speech",
+    "files": {
+      "cow": "cow.wav",
+      "sheep": "sheep.wav",
+      "pig": "pig.wav",
+      "horse": "horse.wav",
+      "duck": "duck.wav",
+      "dog": "dog.wav"
+    }
+  },
+  "calls": {
+    "cow": {
+      "file": "Single Cow Moo.ogg",
+      "license": "CC BY-SA 4.0"
+    },
+    "sheep": {
+      "file": "Sheep bleat.ogg",
+      "license": "CC0 1.0"
+    },
+    "pig": {
+      "file": "Pig grunt - Erdie.ogg",
+      "license": "CC BY 3.0"
+    },
+    "horse": {
+      "file": "Segregation-of-information-about-emotional-arousal-and-valence-in-horse-whinnies-srep09989-s2.oga",
+      "license": "CC BY 4.0"
+    },
+    "duck": {
+      "file": "Mudchute duck 1.ogg",
+      "license": "CC BY-SA 3.0"
+    },
+    "dog": {
+      "file": "Woof 2 (Gravity Sound).wav",
+      "license": "CC BY 4.0"
+    }
+  }
+}

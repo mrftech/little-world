@@ -110,8 +110,7 @@ function isAppleTouchBrowser() {
   const { userAgent, maxTouchPoints } = navigator
   if (typeof userAgent !== 'string') return false
   return (
-    /iPad|iPhone|iPod/.test(userAgent) ||
-    (/Macintosh/.test(userAgent) && (maxTouchPoints ?? 0) > 1)
+    /iPad|iPhone|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && (maxTouchPoints ?? 0) > 1)
   )
 }
 

@@ -121,8 +121,14 @@ describe('default play fullscreen', () => {
 
   it('skips automatic tab fullscreen on iPhone/iPad browsers, but the parent action still requests it', async () => {
     for (const device of [
-      { userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) Safari/604.1', maxTouchPoints: 5 },
-      { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1', maxTouchPoints: 5 },
+      {
+        userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) Safari/604.1',
+        maxTouchPoints: 5,
+      },
+      {
+        userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1',
+        maxTouchPoints: 5,
+      },
     ]) {
       const { request, keyboard } = setup()
       vi.stubGlobal('navigator', { keyboard, ...device })

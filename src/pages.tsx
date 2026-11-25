@@ -1,7 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import {
   ArrowRight,
-  Flower2,
   Heart,
   Leaf,
   RefreshCw,
@@ -26,6 +25,7 @@ import {
 } from './services/offline'
 
 import { OfflineBadge } from './components/offline-badge'
+import { WindDown } from './components/wind-down'
 import { KidModeAction } from './components/kid-mode-action'
 
 export function Welcome() {
@@ -45,14 +45,7 @@ export function Welcome() {
     const world = location.pathname.split('/')[2]
     navigate(isWorldId(world) ? `/play/${world}` : '/play')
   }
-  if (ending)
-    return (
-      <main className="ending-page">
-        <Flower2 size={48} strokeWidth={1.3} />
-        <Heading as="h1">Let's keep wondering.</Heading>
-        <Text>{endingPrompt}</Text>
-      </main>
-    )
+  if (ending) return <WindDown prompt={endingPrompt} />
   return (
     <main id="main-content" className="welcome-page">
       <section className="hero-section" aria-labelledby="welcome-title">
