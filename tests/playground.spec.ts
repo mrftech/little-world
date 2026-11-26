@@ -70,29 +70,26 @@ test('start guard, deterministic keyboard play, flooding, and fresh world state'
 
 test('all animals respond visually and every bundled audio clip decodes', async ({ page }) => {
   await startWorld(page, 'animals')
-  await page.getByRole('button', { name: 'Cow says moo!', exact: true }).click()
+  await page.getByRole('button', { name: 'Hello, cow!', exact: true }).click()
   await expect(
     page
       .getByRole('group', { name: 'Animal Discovery play area' })
-      .getByText('Cow says moo!', { exact: true }),
+      .getByText('Hello, cow!', { exact: true }),
   ).toBeVisible()
   // One animal is on screen at a time; stepping through all six is covered below.
-  await expect(page.getByRole('button', { name: / says / })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: /^Hello, / })).toHaveCount(1)
   const durations = await page.evaluate(
     async (friendIds) => {
       const context = new AudioContext()
       try {
         return await Promise.all(
-          [
-            ...['cow', 'sheep', 'pig', 'horse', 'duck', 'dog'].flatMap((id) => [id, `${id}-call`]),
-            ...friendIds,
-            'garden',
-            'shape',
-          ].map(async (id) => {
-            const response = await fetch(`/audio/${id}.mp3`)
-            const buffer = await context.decodeAudioData(await response.arrayBuffer())
-            return buffer.duration
-          }),
+          [...['cow', 'sheep', 'pig', 'horse', 'duck', 'dog'], ...friendIds, 'garden', 'shape'].map(
+            async (id) => {
+              const response = await fetch(`/audio/${id}.mp3`)
+              const buffer = await context.decodeAudioData(await response.arrayBuffer())
+              return buffer.duration
+            },
+          ),
         )
       } finally {
         await context.close()
@@ -105,7 +102,7 @@ test('all animals respond visually and every bundled audio clip decodes', async 
     ['cow', 'sheep', 'pig', 'horse', 'duck', 'dog', ...NEW_FRIENDS.map((friend) => friend.id)],
   )
   expect(pictures.every((status) => status === 200)).toBe(true)
-  expect(durations).toHaveLength(131)
+  expect(durations).toHaveLength(136)
   durations.forEach((duration) => {
     expect(duration).toBeGreaterThan(0)
     expect(duration).toBeLessThanOrEqual(3)
@@ -125,7 +122,7 @@ test('animals appear one at a time, neighbours are labelled, and the keyboard st
     .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBe(560)
   await expect(area.locator('.animal-name')).toHaveText('Cow')
-  await expect(area.getByText('Can you moo like a cow?', { exact: true })).toBeVisible()
+  await expect(area.getByText('Can you say cow?', { exact: true })).toBeVisible()
   // The neighbours are the way to move without dragging, so each names its animal.
   await expect(
     area.getByRole('button', { name: 'Previous animal: Chicken', exact: true }),
@@ -135,15 +132,15 @@ test('animals appear one at a time, neighbours are labelled, and the keyboard st
 
   // The farm has the first six, with calls, then three that greet by name.
   const order = [
-    ['Sheep', 'Sheep says baa!'],
-    ['Pig', 'Pig says oink!'],
-    ['Horse', 'Horse says neigh!'],
-    ['Duck', 'Duck says quack!'],
-    ['Dog', 'Dog says woof!'],
+    ['Sheep', 'Hello, sheep!'],
+    ['Pig', 'Hello, pig!'],
+    ['Horse', 'Hello, horse!'],
+    ['Duck', 'Hello, duck!'],
+    ['Dog', 'Hello, dog!'],
     ['Goat', 'Hello, goat!'],
     ['Donkey', 'Hello, donkey!'],
     ['Chicken', 'Hello, chicken!'],
-    ['Cow', 'Cow says moo!'],
+    ['Cow', 'Hello, cow!'],
   ]
   for (const [name, greeting] of order) {
     await next.click()
@@ -176,7 +173,7 @@ test('animals appear one at a time, neighbours are labelled, and the keyboard st
   await page.keyboard.press('s')
   await page.keyboard.press('d')
   await expect(area.locator('.animal-name')).toHaveText('Cow')
-  await expect(area.locator('.animal-feedback')).toHaveText('Cow says moo!')
+  await expect(area.locator('.animal-feedback')).toHaveText('Hello, cow!')
 })
 
 test('dragging the animal sideways swipes to the next one, and a friend pops up from behind a bush', async ({
@@ -213,7 +210,7 @@ test('dragging the animal sideways swipes to the next one, and a friend pops up 
   await expect(area.locator('.animal-leaving')).toHaveCount(1)
   await expect(area.locator('.animal-leaving')).toHaveCount(0)
   await expect(area.locator('.animal-bush')).toHaveCount(1)
-  await expect(area.locator('.animal-feedback')).toHaveText('Sheep says baa!')
+  await expect(area.locator('.animal-feedback')).toHaveText('Hello, sheep!')
 
   // Dragging to the right goes back.
   await page.waitForTimeout(1300)
@@ -225,7 +222,7 @@ test('dragging the animal sideways swipes to the next one, and a friend pops up 
   await page.waitForTimeout(1300)
   await portrait.click()
   await expect(name).toHaveText('Cow')
-  await expect(area.locator('.animal-feedback')).toHaveText('Cow says moo!')
+  await expect(area.locator('.animal-feedback')).toHaveText('Hello, cow!')
 })
 
 test('the mouse wheel and trackpad step one animal per scroll gesture', async ({ page }) => {
@@ -282,16 +279,9 @@ test('Parents can show all six animals together in a meadow, and the choice is r
   // Choosing Kids closes Parents and goes straight back to play.
   await expect(parents).toHaveCount(0)
   await expect(area.locator('.meadow-friend')).toHaveCount(6)
-  for (const [name, call] of [
-    ['Cow', 'moo'],
-    ['Sheep', 'baa'],
-    ['Pig', 'oink'],
-    ['Horse', 'neigh'],
-    ['Duck', 'quack'],
-    ['Dog', 'woof'],
-  ])
+  for (const name of ['Cow', 'Sheep', 'Pig', 'Horse', 'Duck', 'Dog'])
     await expect(
-      area.getByRole('button', { name: `${name} says ${call}!`, exact: true }),
+      area.getByRole('button', { name: `Hello, ${name.toLowerCase()}!`, exact: true }),
     ).toBeVisible()
   const accessibility = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -304,22 +294,22 @@ test('Parents can show all six animals together in a meadow, and the choice is r
 
   // Tapping a friend calls it; only one caption and one highlighted friend at a time.
   await page.waitForTimeout(400)
-  await area.getByRole('button', { name: 'Pig says oink!', exact: true }).click()
-  await expect(area.locator('.animal-feedback')).toHaveText('Pig says oink!')
+  await area.getByRole('button', { name: 'Hello, pig!', exact: true }).click()
+  await expect(area.locator('.animal-feedback')).toHaveText('Hello, pig!')
   await expect(area.locator('.meadow-calling')).toHaveCount(1)
   // Nothing is ever blocked or marked wrong.
   // A key press calls the next friend in turn, starting from the cow.
   await page.waitForTimeout(400)
   await area.focus()
   await page.keyboard.press('a')
-  await expect(area.locator('.animal-feedback')).toHaveText('Cow says moo!')
+  await expect(area.locator('.animal-feedback')).toHaveText('Hello, cow!')
   await page.waitForTimeout(300)
   await page.keyboard.press('s')
-  await expect(area.locator('.animal-feedback')).toHaveText('Sheep says baa!')
+  await expect(area.locator('.animal-feedback')).toHaveText('Hello, sheep!')
   // A tap out of order still plays.
   await page.waitForTimeout(400)
-  await area.getByRole('button', { name: 'Dog says woof!', exact: true }).click()
-  await expect(area.locator('.animal-feedback')).toHaveText('Dog says woof!')
+  await area.getByRole('button', { name: 'Hello, dog!', exact: true }).click()
+  await expect(area.locator('.animal-feedback')).toHaveText('Hello, dog!')
 
   // The choice is saved on this device and applies after a reload.
   expect(
@@ -409,7 +399,7 @@ test('Watch runs one calm pass through all six animals, then stops; any touch ha
   // Touching an animal stops the parade, and it stays on that animal.
   await page.clock.runFor(7100)
   await expect(name).toHaveText('Sheep')
-  await area.getByRole('button', { name: 'Sheep says baa!', exact: true }).click()
+  await area.getByRole('button', { name: 'Hello, sheep!', exact: true }).click()
   expect(await isOn(page, 'Watch')).toBe(false)
   await page.clock.runFor(20000)
   await expect(name).toHaveText('Sheep')
@@ -449,103 +439,6 @@ test('Watch switches the meadow to one friend, and is hidden when reduced motion
   const tray = await openTray(page)
   await expect(tray.getByRole('button', { name: 'Watch', exact: true })).toHaveCount(0)
   await expect(tray.getByRole('button', { name: 'Together', exact: true })).toBeVisible()
-})
-
-test('Find the animal plays a mystery call, lets any tap teach, and ends calmly after five rounds', async ({
-  page,
-}) => {
-  await startWorld(page, 'animals')
-  const area = page.getByRole('group', { name: 'Animal Discovery play area' })
-  expect(await isOn(page, 'Find')).toBe(false)
-
-  await pick(page, 'Find')
-  expect(await isOn(page, 'Find')).toBe(true)
-  const field = area.locator('.meadow-field')
-  await expect(area.getByText('Who says this?', { exact: true })).toBeVisible()
-  await expect(area.getByRole('button', { name: 'Hear it again', exact: true })).toBeVisible()
-  // The default is three friends to choose from.
-  await expect(field.locator('.meadow-friend')).toHaveCount(3)
-
-  const targets: string[] = []
-  for (let round = 1; round <= 5; round++) {
-    await page.waitForTimeout(450)
-    const target = await field.getAttribute('data-target')
-    if (!target) throw new Error('No mystery animal')
-    targets.push(target)
-    const names = await field.locator('.animal-name').allInnerTexts()
-    expect(names).toContain(target[0].toUpperCase() + target.slice(1))
-
-    if (round === 1) {
-      // A mistaken tap is just another hello: that friend answers, nothing is marked wrong.
-      const other = names.find((name) => name.toLowerCase() !== target)
-      if (!other) throw new Error('No other animal')
-      await field.locator('.meadow-friend', { hasText: other }).click()
-      await expect(area.locator('.animal-feedback')).toContainText(`${other} says `)
-      await expect(area.getByText('Who says this?', { exact: true })).toBeVisible()
-      await expect(area.getByText('Found it!')).toHaveCount(0)
-      await page.waitForTimeout(500)
-    }
-    // Tapping the one that made the sound ends the round.
-    await field
-      .locator('.meadow-friend', { hasText: target[0].toUpperCase() + target.slice(1) })
-      .click()
-    await expect(field).toHaveAttribute('data-found', '')
-    await expect(field.locator('.meadow-found')).toHaveCount(1)
-    await expect(
-      area.getByText(round === 5 ? 'Great listening!' : 'Found it!', { exact: true }),
-    ).toBeVisible()
-    await page.waitForTimeout(450)
-    await area.getByRole('button', { name: round === 5 ? 'Again' : 'Next', exact: true }).click()
-    if (round < 5) await expect(field).not.toHaveAttribute('data-found')
-  }
-  // No mystery animal came twice in one game.
-  expect(new Set(targets.slice(0, 5)).size).toBe(5)
-
-  // Again begins a new set, and the toolbar button leaves the game.
-  await expect(area.getByText('Who says this?', { exact: true })).toBeVisible()
-  await pick(page, 'Find')
-  expect(await isOn(page, 'Find')).toBe(false)
-  await expect(area.locator('.animal-viewer')).toHaveCount(1)
-  await expect(area.locator('[data-find]')).toHaveCount(0)
-})
-
-test('Parents sets how many friends Find offers, and the other tools end the game', async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    localStorage.setItem(
-      'littleworld.preferences.v1',
-      JSON.stringify({ schemaVersion: 1, findChoices: 2 }),
-    )
-  })
-  await startWorld(page, 'animals')
-  const area = page.getByRole('group', { name: 'Animal Discovery play area' })
-  await pick(page, 'Find')
-  await expect(area.locator('.meadow-field .meadow-friend')).toHaveCount(2)
-  // Watch and the view toggle each end the game.
-  await pick(page, 'Watch')
-  expect(await isOn(page, 'Find')).toBe(false)
-  await expect(area.locator('[data-find]')).toHaveCount(0)
-  await pick(page, 'Watch')
-  await pick(page, 'Find')
-  expect(await isOn(page, 'Find')).toBe(true)
-  await pick(page, 'Together')
-  expect(await isOn(page, 'Find')).toBe(false)
-  await expect(area.locator('.meadow-friend')).toHaveCount(6)
-
-  const parents = await openParents(page)
-  const choices = parents.getByRole('group', { name: 'Find the animal: choices' })
-  await expect(choices.getByRole('button', { name: 'Two' })).toHaveAttribute('aria-pressed', 'true')
-  await choices.getByRole('button', { name: 'All six' }).click()
-  await expect(choices.getByRole('button', { name: 'All six' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  expect(
-    await page.evaluate(
-      () => JSON.parse(localStorage.getItem('littleworld.preferences.v1') ?? '{}').findChoices,
-    ),
-  ).toBe(6)
 })
 
 test('End play shows the shared wind-down with the world prompt, then returns to welcome', async ({
@@ -800,7 +693,7 @@ test('production privacy and headers: no external runtime requests', async ({ pa
   expect(headers['x-content-type-options']).toBe('nosniff')
   await page.getByRole('button', { name: "Let's play" }).click()
   await page.getByRole('button', { name: /Animal Discovery/ }).click()
-  await page.getByRole('button', { name: 'Cow says moo!', exact: true }).click()
+  await page.getByRole('button', { name: 'Hello, cow!', exact: true }).click()
   expect(external).toEqual([])
 })
 
@@ -1069,7 +962,6 @@ test('the tools tray visits other places, each with its own friends, and the cho
   await expect(trigger).toHaveAccessibleName('Animal tools. Now: Farm')
   await expect(name).toHaveText('Cow')
   const tray = await openTray(page)
-  await expect(tray.getByRole('button', { name: 'Find', exact: true })).toBeVisible()
   await expect(tray.getByRole('button', { name: 'Farm', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -1081,10 +973,6 @@ test('the tools tray visits other places, each with its own friends, and the cho
   await expect(picture).toHaveAttribute('src', '/animals/cat.webp')
   await expect(area.getByRole('button', { name: 'Hello, cat!', exact: true })).toBeVisible()
   await expect(area.getByText('Can you say cat?', { exact: true })).toBeVisible()
-  // Only the farm has animals with recorded calls, so Find is not offered elsewhere.
-  const petsTray = await openTray(page)
-  await expect(petsTray.getByRole('button', { name: 'Find', exact: true })).toHaveCount(0)
-  await trigger.click()
   expect(
     await page.evaluate(
       () => JSON.parse(localStorage.getItem('littleworld.preferences.v1') ?? '{}').animalPack,
@@ -1102,6 +990,7 @@ test('the tools tray visits other places, each with its own friends, and the cho
     'Sea',
     'Bugs',
     'Reptiles',
+    'Babies',
   ]) {
     await pick(page, place)
     await expect
@@ -1125,9 +1014,9 @@ test('the world chooser header stays tidy on a narrow phone: no label broken let
   await page.getByRole('button', { name: 'Choose another world' }).click()
   const button = page.getByRole('button', { name: 'Choose another world' })
   await expect(button).toBeVisible()
-  const box = await button.boundingBox()
-  expect(box?.width ?? 999).toBeLessThanOrEqual(64)
-  expect(box?.height ?? 999).toBeLessThanOrEqual(64)
+  // The page is still settling after the navigation, so poll for the size.
+  await expect.poll(async () => (await button.boundingBox())?.width ?? 999).toBeLessThanOrEqual(64)
+  await expect.poll(async () => (await button.boundingBox())?.height ?? 999).toBeLessThanOrEqual(64)
 })
 
 test('together view keeps pictures level when a two-word name wraps', async ({ page }) => {

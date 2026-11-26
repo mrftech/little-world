@@ -124,6 +124,18 @@ export const NEW_FRIENDS = [
   { id: 'sea-otter', name: 'Sea otter' },
   { id: 'shrimp', name: 'Shrimp' },
   { id: 'vulture', name: 'Vulture' },
+  // Babies
+  { id: 'calf', name: 'Calf' },
+  { id: 'lamb', name: 'Lamb' },
+  { id: 'piglet', name: 'Piglet' },
+  { id: 'foal', name: 'Foal' },
+  { id: 'kid', name: 'Baby goat' },
+  { id: 'chick', name: 'Chick' },
+  { id: 'puppy', name: 'Puppy' },
+  { id: 'kitten', name: 'Kitten' },
+  { id: 'fawn', name: 'Fawn' },
+  { id: 'cub', name: 'Bear cub' },
+  { id: 'tadpole', name: 'Tadpole' },
 ] as const
 
 export type NewFriendId = (typeof NEW_FRIENDS)[number]['id']

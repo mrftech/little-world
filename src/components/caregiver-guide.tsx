@@ -106,14 +106,12 @@ export function CaregiverGuide() {
         </Text>
         <Text>
           In Shapes, wonder aloud about what the shapes might become, then invite an animal friend
-          into the picture. In Animals, try making a sound together. The button beside the world
-          name opens a small tray: choose a place (the farm, pets, safari, forest, jungle, birds,
-          the sea, garden bugs, reptiles or frogs), and how to look. One shows a friend at a time.
-          Together shows a small group on one screen for older children and brothers and sisters to
-          share; Next brings the next group. Watch runs one calm pass through the friends and then
-          stops. On the farm, Find plays a mystery animal sound for older children to track down;
-          there is no score, and a mistaken tap is just another hello. In the Garden, look for a
-          flower or leaf nearby.
+          into the picture. In Animals, try saying the animal’s name together. The button beside the
+          world name opens a small tray: choose a place (the farm, pets, safari, forest, jungle,
+          birds, the sea, garden bugs, reptiles or frogs), and how to look. One shows a friend at a
+          time. Together shows a small group on one screen for older children and brothers and
+          sisters to share; Next brings the next group. Watch runs one calm pass through the friends
+          and then stops. In the Garden, look for a flower or leaf nearby.
         </Text>
         <Text>
           These are optional invitations. Follow your child’s interest, and let them lead the play.
@@ -142,9 +140,8 @@ export function CaregiverGuide() {
         </Text>
         <Text>
           The spoken animal names use an open-source text-to-speech voice (Kokoro, voice af_bella,
-          Apache 2.0), made once on a computer and saved as small audio files. The farm animals also
-          make simple synthesized sounds, which will be replaced by real animal recordings, credited
-          here. The other animals say only their names for now.
+          Apache 2.0), made once on a computer and saved as small audio files. The animals do not
+          make animal sounds yet.
         </Text>
       </Disclosure>
     </div>

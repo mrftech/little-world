@@ -48,7 +48,7 @@ function setup({ rejectResume = false, deferDecode = false } = {}) {
   return { audio: new PlayAudio(), sources, resolves, decode, gain }
 }
 /** Six full animal clips, six call-only clips, and the garden and shape effects. */
-const CLIP_COUNT = 131
+const CLIP_COUNT = 136
 
 afterEach(() => {
   vi.unstubAllGlobals()

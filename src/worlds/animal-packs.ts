@@ -1,11 +1,9 @@
 import { HABITATS, type HabitatId } from '../domain/animal-catalogue'
 import { NEW_FRIENDS, type FriendId } from '../domain/friends'
 import { ANIMALS, ANIMAL_NAMES, type AnimalId } from '../domain/rules'
-import { CALLS, TOGETHER, greeting } from './animal-data'
 
-/** One animal in a pack: its picture and spoken name share the id. Only the
- * first six have a recorded call, so only they "say" something; the rest are
- * greeted by name, which is exactly what their clip says. */
+/** One animal in a pack: its picture and spoken name share the id. Tapping it says
+ * its name; real animal sounds are planned for later. */
 export type Friend = {
   id: FriendId
   name: string
@@ -13,7 +11,6 @@ export type Friend = {
   greeting: string
   /** The caregiver prompt under the name. */
   together: string
-  hasCall: boolean
 }
 
 const NEW_NAMES: Record<string, string> = Object.fromEntries(
@@ -21,27 +18,17 @@ const NEW_NAMES: Record<string, string> = Object.fromEntries(
 )
 
 function friend(id: FriendId): Friend {
-  if ((ANIMALS as readonly string[]).includes(id)) {
-    const original = id as AnimalId
-    return {
-      id,
-      name: ANIMAL_NAMES[original],
-      greeting: greeting(original),
-      together: TOGETHER[original],
-      hasCall: original in CALLS,
-    }
-  }
-  const name = NEW_NAMES[id]
+  const name = (ANIMALS as readonly string[]).includes(id)
+    ? ANIMAL_NAMES[id as AnimalId]
+    : NEW_NAMES[id]
   return {
     id,
     name,
     greeting: `Hello, ${name.toLowerCase()}!`,
     together: `Can you say ${name.toLowerCase()}?`,
-    hasCall: false,
   }
 }
 
-/** A small named set of friends: one screen of the together view. */
 export type Group = { title: string; friends: readonly Friend[] }
 
 export type Pack = {
@@ -118,6 +105,10 @@ const GROUPS: Record<HabitatId, readonly GroupSpec[]> = {
     { title: 'Flying bugs', ids: ['dragonfly', 'moth', 'fly', 'mosquito'] },
     { title: 'Creepy-crawlies', ids: ['snail', 'spider', 'scorpion'] },
   ],
+  babies: [
+    { title: 'Farm babies', ids: ['calf', 'lamb', 'piglet', 'foal', 'kid', 'chick'] },
+    { title: 'More babies', ids: ['puppy', 'kitten', 'fawn', 'cub', 'tadpole'] },
+  ],
   reptiles: [
     { title: 'Frogs and lizards', ids: ['frog', 'toad', 'salamander', 'lizard'] },
     {
@@ -182,6 +173,3 @@ export function nextPack(id: HabitatId): Pack {
   const index = PACKS.findIndex((pack) => pack.id === id)
   return PACKS[(index + 1) % PACKS.length]
 }
-/** Find the animal plays the first six animals' calls, which belong to the farm,
- * so the farm is the only place that offers it. */
-export const packHasCalls = (pack: Pack) => pack.id === 'farm'

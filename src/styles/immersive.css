@@ -41,7 +41,8 @@ html.playing-full-viewport body {
   --mode-reserve: 16.5rem;
   flex-wrap: wrap;
   position: absolute;
-  z-index: 8;
+  /* Above the world dock, so an open tray is never hidden behind it. */
+  z-index: 9;
   inset: max(10px, env(safe-area-inset-top))
     calc(var(--mode-reserve) + max(12px, env(safe-area-inset-right))) auto
     max(18px, env(safe-area-inset-left));
@@ -1263,17 +1264,6 @@ html.playing-full-viewport body {
   max-width: 170%;
   padding: 1px 8px;
 }
-/* Find the animal: the question sits above the choices; once found, the
-   friend who made the sound stands out and the others step back. */
-.immersive-play .find-prompt {
-  top: calc(var(--animal-top) + 14%);
-}
-.meadow-field[data-found] .meadow-friend:not(.meadow-found) {
-  opacity: 0.55;
-}
-.meadow-found .meadow-pic {
-  scale: 1.06;
-}
 .meadow-friend {
   transition: opacity 0.3s ease;
 }
@@ -1294,25 +1284,6 @@ html.playing-full-viewport body {
     inset: var(--animal-top) 2% var(--animal-bottom);
     grid-template-columns: repeat(var(--cols-land, var(--cols, var(--count, 6))), minmax(0, 1fr));
     gap: 4px;
-  }
-  .meadow-field[data-find] {
-    inset: calc(var(--animal-top) + 112px) 2% var(--animal-bottom);
-  }
-  .immersive-play .find-prompt {
-    top: calc(var(--animal-top) + 88px);
-  }
-  /* The question takes the top band, so the friends are sized to what is left. */
-  .meadow-field[data-find] .meadow-friend {
-    --pic: min(
-      100%,
-      calc(
-        (
-            (100dvh - var(--animal-top) - 112px - var(--animal-bottom)) / var(--meadow-rows) -
-              var(--meadow-label)
-          ) *
-          1.12
-      )
-    );
   }
   .meadow-friend {
     --pic: min(
@@ -1531,10 +1502,16 @@ html.playing-full-viewport body {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   .animal-tray .tray-chip {
-    flex-direction: row;
+    /* Picture above word, so a long word like Reptiles is never cut off. */
+    flex-direction: column;
     justify-content: center;
-    gap: 8px;
-    min-height: 46px;
+    gap: 1px;
+    min-height: 50px;
+    padding-block: 4px;
+  }
+  .animal-tray .tray-chip > svg {
+    width: 18px;
+    height: 18px;
   }
 }
 

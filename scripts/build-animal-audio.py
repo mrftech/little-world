@@ -1,4 +1,10 @@
-"""Build public/audio/<animal>.mp3 from openly licensed recordings.
+"""NOT IN USE. Animal sounds were removed from the app and are planned for later.
+
+This was the pipeline for real recordings. It writes <animal>.mp3 as name plus call, and would
+overwrite the name-only clips from scripts/build-friend-names.py, so it must be adapted before
+it is used again.
+
+Build public/audio/<animal>.mp3 from openly licensed recordings.
 
 Each clip is a voice saying the animal's name (from Kokoro, see
 generate-voice-kokoro.py), a short pause, then a real recording of the animal,

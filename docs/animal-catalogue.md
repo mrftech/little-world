@@ -1,6 +1,6 @@
 # Animal catalogue
 
-Status: **All three tiers are in the app** (all 123 animals with pictures and spoken names, in nine places; the 117 added ones have no animal sound yet). Animal calls and the learning layers (young animals, homes, groups, parts) are still planned, and the young animals need pictures of their own. The data lives in `src/domain/animal-catalogue.ts` (kept consistent by `src/domain/animal-catalogue.test.ts`); the animals that are actually in the app are listed in `src/domain/friends.ts`, and `src/worlds/animal-packs.ts` builds each place from the two.
+Status: **All three tiers and the baby animals are in the app** (134 pictures with spoken names: the 123 animals in nine places, plus 11 babies in a tenth place called Babies; none has an animal sound, only its name). Animal sounds and the remaining learning layers (homes, groups, parts) are still planned; the young animals now have pictures and a place, but no parent pairing yet. The data lives in `src/domain/animal-catalogue.ts` (kept consistent by `src/domain/animal-catalogue.test.ts`); the animals that are actually in the app are listed in `src/domain/friends.ts`, and `src/worlds/animal-packs.ts` builds each place from the two.
 
 The catalogue was organised on 25 November 2026 from the project owner's draft vocabulary list. `artifacts/catalogue-build.py` (git-ignored working script) regenerates the TypeScript file from that list.
 
@@ -38,7 +38,7 @@ The order is a design judgement: familiar animals first, and small packs, becaus
 
 ## Sounds
 
-63 of the 123 animals make a distinctive call worth sourcing (`hasCall`). The other 60 (rabbit, giraffe, zebra, starfish and so on) get their spoken name only, so Find the animal would use only the 63. Real recordings remain deferred, as agreed; the spoken names would come from Kokoro `af_bella` in a single batch.
+No animal makes a sound in the app for now: each says its spoken name only, from Kokoro `af_bella`. Real animal recordings were removed from the plan for this version and will be planned later, so the catalogue no longer records which animals have a call.
 
 ## Later learning layers
 

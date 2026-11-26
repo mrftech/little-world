@@ -51,15 +51,6 @@ describe('local preferences boundary', () => {
       )
     expect(validatePreferences({ schemaVersion: 1, muted: true }).animalView).toBe('one')
   })
-  it('keeps the Find choice count only when it is 2, 3 or 6', () => {
-    for (const findChoices of [2, 3, 6])
-      expect(validatePreferences({ schemaVersion: 1, findChoices }).findChoices).toBe(findChoices)
-    for (const findChoices of [0, 1, 4, 5, 7, '3', null, undefined])
-      expect(validatePreferences({ schemaVersion: 1, findChoices }).findChoices).toBe(
-        DEFAULTS.findChoices,
-      )
-    expect(DEFAULTS.findChoices).toBe(3)
-  })
   it('tolerates broken JSON, oversized records, and unknown schemas without overwriting them', () => {
     for (const raw of [
       '{broken',

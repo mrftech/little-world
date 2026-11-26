@@ -1,16 +1,9 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ComponentType,
-  type CSSProperties,
-} from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react'
 import {
   Bird,
+  Baby,
   Bug,
   Cat,
-  Ear,
   Eye,
   Fish,
   Mountain,
@@ -27,8 +20,7 @@ import { Button } from '../components/ui/button'
 import { ControlLabel } from '../components/ui/control-label'
 import { Text } from '../components/ui/typography'
 import type { HabitatId } from '../domain/animal-catalogue'
-import { findPack, packHasCalls, PACKS } from './animal-packs'
-import { getFindSnapshot, startFind, stopFind, subscribeFind } from './find'
+import { findPack, PACKS } from './animal-packs'
 import { getParadeSnapshot, startParade, stopParade, subscribeParade } from './parade'
 
 /* Animal Discovery's play-toolbar tools, in one place. The toolbar itself only
@@ -53,6 +45,7 @@ const PLACE_ICON: Record<HabitatId, Icon> = {
   sea: Fish,
   bugs: Bug,
   reptiles: Turtle,
+  babies: Baby,
 }
 /** Shorter names keep every chip to one line. */
 const CHIP_NAME: Partial<Record<HabitatId, string>> = { jungle: 'Jungle', reptiles: 'Reptiles' }
@@ -61,7 +54,6 @@ const chipName = (id: HabitatId, title: string) => CHIP_NAME[id] ?? title
 export function AnimalTools() {
   const { preferences, setPreferences, reducedMotion } = usePlay()
   const { running } = useSyncExternalStore(subscribeParade, getParadeSnapshot)
-  const { active: finding } = useSyncExternalStore(subscribeFind, getFindSnapshot)
   const [open, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
   const firstChip = useRef<HTMLButtonElement>(null)
@@ -70,7 +62,6 @@ export function AnimalTools() {
   useEffect(
     () => () => {
       stopParade()
-      stopFind()
     },
     [],
   )
@@ -84,7 +75,6 @@ export function AnimalTools() {
   }
 
   const pack = findPack(preferences.animalPack)
-  const canFind = packHasCalls(pack)
   const mode: Mode = running ? 'watch' : preferences.animalView === 'meadow' ? 'together' : 'one'
   const PackIcon = PLACE_ICON[pack.id]
   const modes: { id: Mode; label: string; Icon: Icon }[] = [
@@ -94,13 +84,11 @@ export function AnimalTools() {
   ]
 
   const choosePack = (id: HabitatId) => {
-    stopFind()
     stopParade()
     setPreferences({ animalPack: id })
     close(true)
   }
   const chooseMode = (next: Mode) => {
-    stopFind()
     if (next === 'watch') {
       // Choosing Watch again ends it.
       if (running) stopParade()
@@ -115,15 +103,6 @@ export function AnimalTools() {
     }
     close(true)
   }
-  const chooseFind = () => {
-    if (finding) stopFind()
-    else {
-      stopParade()
-      startFind()
-    }
-    close(true)
-  }
-
   return (
     <>
       <Button
@@ -178,35 +157,19 @@ export function AnimalTools() {
             <Text as="span" variant="support" className="tray-heading">
               How shall we look?
             </Text>
-            <div
-              className="tray-modes"
-              style={
-                { '--mode-cols': modes.length + (canFind ? 1 : 0) === 3 ? 3 : 2 } as CSSProperties
-              }
-            >
+            <div className="tray-modes">
               {modes.map(({ id, label, Icon }) => (
                 <Button
                   key={id}
                   variant="outline"
                   className="tray-chip"
-                  aria-pressed={mode === id && !finding}
+                  aria-pressed={mode === id}
                   onClick={() => chooseMode(id)}
                 >
                   <Icon size={22} aria-hidden="true" />
                   <ControlLabel>{label}</ControlLabel>
                 </Button>
               ))}
-              {canFind && (
-                <Button
-                  variant="outline"
-                  className="tray-chip"
-                  aria-pressed={finding}
-                  onClick={chooseFind}
-                >
-                  <Ear size={22} aria-hidden="true" />
-                  <ControlLabel>Find</ControlLabel>
-                </Button>
-              )}
             </div>
           </div>
         </>

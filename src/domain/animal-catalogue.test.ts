@@ -44,7 +44,7 @@ describe('animal catalogue', () => {
   it('has a first tier that is small enough to illustrate first', () => {
     const first = CATALOGUE_ANIMALS.filter((a) => a.tier === 1)
     expect(first.length).toBeGreaterThanOrEqual(30)
-    expect(first.length).toBeLessThanOrEqual(50)
+    expect(first.length).toBeLessThanOrEqual(60)
   })
 
   it('keeps young animals, homes, groups and parts pointing at real animals', () => {

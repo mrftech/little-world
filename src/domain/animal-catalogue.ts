@@ -7,7 +7,16 @@
 
 export type AnimalGroup = 'mammal' | 'bird' | 'reptile' | 'amphibian' | 'fish' | 'invertebrate'
 export type HabitatId =
-  'farm' | 'pets' | 'safari' | 'forest' | 'jungle' | 'birds' | 'sea' | 'bugs' | 'reptiles'
+  | 'farm'
+  | 'pets'
+  | 'safari'
+  | 'forest'
+  | 'jungle'
+  | 'birds'
+  | 'sea'
+  | 'bugs'
+  | 'reptiles'
+  | 'babies'
 /** 1 = very familiar and easy to recognise (the first pictures to make); 3 = later. */
 export type Tier = 1 | 2 | 3
 
@@ -18,8 +27,6 @@ export type CatalogueAnimal = {
   tier: Tier
   /** Every habitat pack the animal appears in (a duck is on the farm and a bird). */
   habitats: readonly HabitatId[]
-  /** Whether it makes a distinctive sound worth sourcing; Find the animal uses only these. */
-  hasCall: boolean
 }
 export type Habitat = {
   id: HabitatId
@@ -38,7 +45,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 1,
     habitats: ['farm', 'birds'],
-    hasCall: true,
   },
   {
     id: 'crane',
@@ -46,7 +52,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 3,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'crow',
@@ -54,7 +59,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'duck',
@@ -62,7 +66,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 1,
     habitats: ['farm', 'pets', 'birds'],
-    hasCall: true,
   },
   {
     id: 'eagle',
@@ -70,7 +73,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'goose',
@@ -78,7 +80,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'hawk',
@@ -86,7 +87,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 3,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'hummingbird',
@@ -94,7 +94,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 3,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'jay',
@@ -102,7 +101,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 3,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'ostrich',
@@ -110,7 +108,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 3,
     habitats: ['safari', 'birds'],
-    hasCall: true,
   },
   {
     id: 'owl',
@@ -118,7 +115,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 1,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'parakeet',
@@ -126,7 +122,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['pets', 'birds'],
-    hasCall: true,
   },
   {
     id: 'parrot',
@@ -134,7 +129,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 1,
     habitats: ['pets', 'birds'],
-    hasCall: true,
   },
   {
     id: 'peacock',
@@ -142,7 +136,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'penguin',
@@ -150,7 +143,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 1,
     habitats: ['birds', 'sea'],
-    hasCall: false,
   },
   {
     id: 'pigeon',
@@ -158,7 +150,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'robin',
@@ -166,7 +157,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'seagull',
@@ -174,7 +164,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'swan',
@@ -182,7 +171,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'toucan',
@@ -190,7 +178,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'turkey',
@@ -198,7 +185,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 2,
     habitats: ['farm', 'birds'],
-    hasCall: true,
   },
   {
     id: 'vulture',
@@ -206,7 +192,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'bird',
     tier: 3,
     habitats: ['birds'],
-    hasCall: true,
   },
   {
     id: 'barnacle',
@@ -214,7 +199,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 3,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'clam',
@@ -222,7 +206,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 3,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'crab',
@@ -230,7 +213,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 1,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'dolphin',
@@ -238,7 +220,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['sea'],
-    hasCall: true,
   },
   {
     id: 'fish',
@@ -246,7 +227,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'fish',
     tier: 1,
     habitats: ['pets', 'sea'],
-    hasCall: false,
   },
   {
     id: 'lobster',
@@ -254,7 +234,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 3,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'octopus',
@@ -262,7 +241,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'sea-anemone',
@@ -270,7 +248,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 3,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'sea-lion',
@@ -278,7 +255,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['sea'],
-    hasCall: true,
   },
   {
     id: 'sea-otter',
@@ -286,7 +262,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'sea-turtle',
@@ -294,7 +269,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'reptile',
     tier: 2,
     habitats: ['sea', 'reptiles'],
-    hasCall: false,
   },
   {
     id: 'seahorse',
@@ -302,7 +276,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'fish',
     tier: 2,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'seal',
@@ -310,7 +283,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['sea'],
-    hasCall: true,
   },
   {
     id: 'shark',
@@ -318,7 +290,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'fish',
     tier: 1,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'shrimp',
@@ -326,7 +297,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 3,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'starfish',
@@ -334,7 +304,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['sea'],
-    hasCall: false,
   },
   {
     id: 'whale',
@@ -342,7 +311,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['sea'],
-    hasCall: true,
   },
   {
     id: 'ant',
@@ -350,7 +318,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'bee',
@@ -358,7 +325,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 1,
     habitats: ['bugs'],
-    hasCall: true,
   },
   {
     id: 'beetle',
@@ -366,7 +332,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 3,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'butterfly',
@@ -374,7 +339,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 1,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'caterpillar',
@@ -382,7 +346,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'cricket',
@@ -390,7 +353,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['bugs'],
-    hasCall: true,
   },
   {
     id: 'dragonfly',
@@ -398,7 +360,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'firefly',
@@ -406,7 +367,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'fly',
@@ -414,7 +374,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['bugs'],
-    hasCall: true,
   },
   {
     id: 'grasshopper',
@@ -422,7 +381,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'ladybug',
@@ -430,7 +388,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 1,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'mosquito',
@@ -438,7 +395,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 3,
     habitats: ['bugs'],
-    hasCall: true,
   },
   {
     id: 'moth',
@@ -446,7 +402,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 3,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'scorpion',
@@ -454,7 +409,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 3,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'snail',
@@ -462,7 +416,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 1,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'spider',
@@ -470,7 +423,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 1,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'worm',
@@ -478,7 +430,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'invertebrate',
     tier: 2,
     habitats: ['bugs'],
-    hasCall: false,
   },
   {
     id: 'aardvark',
@@ -486,7 +437,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['safari'],
-    hasCall: false,
   },
   {
     id: 'anteater',
@@ -494,7 +444,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['jungle'],
-    hasCall: false,
   },
   {
     id: 'baboon',
@@ -502,7 +451,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['safari'],
-    hasCall: true,
   },
   {
     id: 'badger',
@@ -510,7 +458,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'bat',
@@ -518,7 +465,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['forest'],
-    hasCall: true,
   },
   {
     id: 'bear',
@@ -526,7 +472,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['forest'],
-    hasCall: true,
   },
   {
     id: 'beaver',
@@ -534,7 +479,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'bison',
@@ -542,7 +486,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'bobcat',
@@ -550,7 +493,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'camel',
@@ -558,7 +500,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['jungle'],
-    hasCall: false,
   },
   {
     id: 'capybara',
@@ -566,7 +507,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['jungle'],
-    hasCall: false,
   },
   {
     id: 'cat',
@@ -574,7 +514,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['pets'],
-    hasCall: true,
   },
   {
     id: 'cheetah',
@@ -582,7 +521,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['safari'],
-    hasCall: true,
   },
   {
     id: 'chimpanzee',
@@ -590,7 +528,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['jungle'],
-    hasCall: true,
   },
   {
     id: 'chipmunk',
@@ -598,7 +535,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'cow',
@@ -606,7 +542,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['farm'],
-    hasCall: true,
   },
   {
     id: 'deer',
@@ -614,7 +549,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['forest'],
-    hasCall: true,
   },
   {
     id: 'dog',
@@ -622,7 +556,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['pets'],
-    hasCall: true,
   },
   {
     id: 'donkey',
@@ -630,7 +563,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['farm'],
-    hasCall: true,
   },
   {
     id: 'elephant',
@@ -638,7 +570,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['safari'],
-    hasCall: true,
   },
   {
     id: 'fox',
@@ -646,7 +577,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['forest'],
-    hasCall: true,
   },
   {
     id: 'gazelle',
@@ -654,7 +584,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['safari'],
-    hasCall: false,
   },
   {
     id: 'giraffe',
@@ -662,7 +591,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['safari'],
-    hasCall: false,
   },
   {
     id: 'goat',
@@ -670,7 +598,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['farm'],
-    hasCall: true,
   },
   {
     id: 'gorilla',
@@ -678,7 +605,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['safari', 'jungle'],
-    hasCall: true,
   },
   {
     id: 'groundhog',
@@ -686,7 +612,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'guinea-pig',
@@ -694,7 +619,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['pets'],
-    hasCall: true,
   },
   {
     id: 'hamster',
@@ -702,7 +626,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['pets'],
-    hasCall: true,
   },
   {
     id: 'hippopotamus',
@@ -710,7 +633,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['safari'],
-    hasCall: true,
   },
   {
     id: 'horse',
@@ -718,7 +640,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['farm', 'pets'],
-    hasCall: true,
   },
   {
     id: 'jaguar',
@@ -726,7 +647,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['jungle'],
-    hasCall: true,
   },
   {
     id: 'kangaroo',
@@ -734,7 +654,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['jungle'],
-    hasCall: false,
   },
   {
     id: 'koala',
@@ -742,7 +661,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['jungle'],
-    hasCall: true,
   },
   {
     id: 'lemur',
@@ -750,7 +668,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['jungle'],
-    hasCall: true,
   },
   {
     id: 'leopard',
@@ -758,7 +675,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['safari', 'jungle'],
-    hasCall: true,
   },
   {
     id: 'lion',
@@ -766,7 +682,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['safari'],
-    hasCall: true,
   },
   {
     id: 'lynx',
@@ -774,7 +689,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'monkey',
@@ -782,7 +696,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['jungle'],
-    hasCall: true,
   },
   {
     id: 'mouse',
@@ -790,7 +703,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['pets'],
-    hasCall: true,
   },
   {
     id: 'opossum',
@@ -798,7 +710,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'panda',
@@ -806,7 +717,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['jungle'],
-    hasCall: false,
   },
   {
     id: 'pig',
@@ -814,7 +724,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['farm'],
-    hasCall: true,
   },
   {
     id: 'polar-bear',
@@ -822,7 +731,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'pony',
@@ -830,7 +738,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['farm', 'pets'],
-    hasCall: false,
   },
   {
     id: 'rabbit',
@@ -838,7 +745,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['pets'],
-    hasCall: false,
   },
   {
     id: 'raccoon',
@@ -846,7 +752,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'rat',
@@ -854,7 +759,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['pets'],
-    hasCall: false,
   },
   {
     id: 'reindeer',
@@ -862,7 +766,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'rhinoceros',
@@ -870,7 +773,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['safari'],
-    hasCall: false,
   },
   {
     id: 'sheep',
@@ -878,7 +780,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['farm'],
-    hasCall: true,
   },
   {
     id: 'skunk',
@@ -886,7 +787,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'sloth',
@@ -894,7 +794,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 2,
     habitats: ['jungle'],
-    hasCall: false,
   },
   {
     id: 'squirrel',
@@ -902,7 +801,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['forest'],
-    hasCall: false,
   },
   {
     id: 'tiger',
@@ -910,7 +808,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['jungle'],
-    hasCall: true,
   },
   {
     id: 'wolf',
@@ -918,7 +815,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['forest'],
-    hasCall: true,
   },
   {
     id: 'zebra',
@@ -926,7 +822,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 1,
     habitats: ['safari'],
-    hasCall: false,
   },
   {
     id: 'gerbil',
@@ -934,7 +829,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'mammal',
     tier: 3,
     habitats: ['pets'],
-    hasCall: false,
   },
   {
     id: 'goldfish',
@@ -942,7 +836,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'fish',
     tier: 2,
     habitats: ['pets'],
-    hasCall: false,
   },
   {
     id: 'lizard',
@@ -950,7 +843,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'reptile',
     tier: 2,
     habitats: ['pets', 'reptiles'],
-    hasCall: false,
   },
   {
     id: 'turtle',
@@ -958,7 +850,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'reptile',
     tier: 1,
     habitats: ['pets', 'reptiles'],
-    hasCall: false,
   },
   {
     id: 'alligator',
@@ -966,7 +857,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'reptile',
     tier: 2,
     habitats: ['reptiles'],
-    hasCall: true,
   },
   {
     id: 'crocodile',
@@ -974,7 +864,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'reptile',
     tier: 2,
     habitats: ['reptiles'],
-    hasCall: true,
   },
   {
     id: 'frog',
@@ -982,7 +871,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'amphibian',
     tier: 1,
     habitats: ['reptiles'],
-    hasCall: true,
   },
   {
     id: 'salamander',
@@ -990,7 +878,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'amphibian',
     tier: 3,
     habitats: ['reptiles'],
-    hasCall: false,
   },
   {
     id: 'snake',
@@ -998,7 +885,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'reptile',
     tier: 1,
     habitats: ['reptiles'],
-    hasCall: true,
   },
   {
     id: 'toad',
@@ -1006,7 +892,6 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'amphibian',
     tier: 2,
     habitats: ['reptiles'],
-    hasCall: true,
   },
   {
     id: 'tortoise',
@@ -1014,7 +899,83 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     group: 'reptile',
     tier: 2,
     habitats: ['reptiles'],
-    hasCall: false,
+  },
+  {
+    id: 'calf',
+    name: 'Calf',
+    group: 'mammal',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'lamb',
+    name: 'Lamb',
+    group: 'mammal',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'piglet',
+    name: 'Piglet',
+    group: 'mammal',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'foal',
+    name: 'Foal',
+    group: 'mammal',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'kid',
+    name: 'Baby goat',
+    group: 'mammal',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'chick',
+    name: 'Chick',
+    group: 'bird',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'puppy',
+    name: 'Puppy',
+    group: 'mammal',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'kitten',
+    name: 'Kitten',
+    group: 'mammal',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'fawn',
+    name: 'Fawn',
+    group: 'mammal',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'cub',
+    name: 'Bear cub',
+    group: 'mammal',
+    tier: 1,
+    habitats: ['babies'],
+  },
+  {
+    id: 'tadpole',
+    name: 'Tadpole',
+    group: 'amphibian',
+    tier: 1,
+    habitats: ['babies'],
   },
 ]
 
@@ -1221,6 +1182,24 @@ export const HABITATS: readonly Habitat[] = [
       'turtle',
     ],
   },
+  {
+    id: 'babies',
+    title: 'Babies',
+    invitation: 'Little ones and their names.',
+    animals: [
+      'calf',
+      'lamb',
+      'piglet',
+      'foal',
+      'kid',
+      'chick',
+      'puppy',
+      'kitten',
+      'fawn',
+      'cub',
+      'tadpole',
+    ],
+  },
 ]
 
 /** Young animals pair with their parents; a later learning layer. */
@@ -1237,7 +1216,7 @@ export const YOUNG_ANIMALS: readonly YoungAnimal[] = [
   },
   {
     id: 'cub',
-    name: 'Cub',
+    name: 'Bear cub',
     parents: ['bear', 'lion', 'tiger', 'wolf'],
   },
   {
@@ -1252,7 +1231,7 @@ export const YOUNG_ANIMALS: readonly YoungAnimal[] = [
   },
   {
     id: 'kid',
-    name: 'Kid',
+    name: 'Baby goat',
     parents: ['goat'],
   },
   {

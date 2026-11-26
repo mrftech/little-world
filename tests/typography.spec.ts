@@ -69,11 +69,11 @@ test('pinned local fonts load, semantic roles match, and child words remain larg
     expect(style.size).toBeGreaterThanOrEqual(24)
     expect(style.weight).toBe('700')
   }
-  await page.getByRole('button', { name: 'Cow says moo!', exact: true }).click()
+  await page.getByRole('button', { name: 'Hello, cow!', exact: true }).click()
   await expect(
     page
       .getByRole('group', { name: 'Animal Discovery play area' })
-      .getByText('Cow says moo!', { exact: true }),
+      .getByText('Hello, cow!', { exact: true }),
   ).toBeVisible()
   await page.screenshot({ path: `artifacts/typography-${testInfo.project.name}-animals.png` })
   const requests = await page.evaluate(() =>
@@ -170,11 +170,11 @@ test('missing webfonts leave readable controls and usable play', async ({ page }
   await page.goto('/play/animals')
   await expect(page.getByRole('heading', { name: 'Big discoveries. Little hands.' })).toBeVisible()
   await page.getByRole('button', { name: "Let's play" }).click()
-  await page.getByRole('button', { name: 'Cow says moo!', exact: true }).click()
+  await page.getByRole('button', { name: 'Hello, cow!', exact: true }).click()
   await expect(
     page
       .getByRole('group', { name: 'Animal Discovery play area' })
-      .getByText('Cow says moo!', { exact: true }),
+      .getByText('Hello, cow!', { exact: true }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Kids / Parents', exact: true }).press('Enter')
   await expect(page.getByRole('switch', { name: 'Gentle sounds' })).toBeVisible()

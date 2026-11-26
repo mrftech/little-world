@@ -1,6 +1,6 @@
-"""Make the spoken-name clips for the animals added after the first six.
+"""Make the spoken-name clips for every animal.
 
-Each clip is just the animal's name in the Kokoro voice af_bella (Apache 2.0
+Each clip is just the animal's name (no animal sound: those are planned for later) in the Kokoro voice af_bella (Apache 2.0
 weights), trimmed, scaled to a calm even peak, and saved as a small mono MP3
 at public/audio/<id>.mp3. The names are read from src/domain/friends.ts so
 the list lives in one place. The app never loads the model.
@@ -31,9 +31,13 @@ TAIL_SECONDS = 0.08
 BUDGET_SECONDS = 3.0
 
 
+# The first six animals (src/domain/rules.ts); the rest are listed in friends.ts.
+FIRST_SIX = [('cow', 'Cow'), ('sheep', 'Sheep'), ('pig', 'Pig'), ('horse', 'Horse'), ('duck', 'Duck'), ('dog', 'Dog')]
+
+
 def read_names() -> list[tuple[str, str]]:
     text = (ROOT / 'src' / 'domain' / 'friends.ts').read_text(encoding='utf-8')
-    return re.findall(r"\{ id: '([a-z-]+)', name: '([^']+)' \}", text)
+    return FIRST_SIX + re.findall(r"\{ id: '([a-z-]+)', name: '([^']+)' \}", text)
 
 
 def trim(samples: np.ndarray, rate: int) -> np.ndarray:

@@ -110,7 +110,7 @@ test('all worlds fill the viewport without page chrome, including denied fullscr
         .all())
         await expect(control).toBeInViewport()
       if (id === 'animals') {
-        for (const animal of await page.getByRole('button', { name: / says / }).all())
+        for (const animal of await page.getByRole('button', { name: /^Hello, / }).all())
           await expect(animal).toBeInViewport()
       }
       if (id === 'garden') {

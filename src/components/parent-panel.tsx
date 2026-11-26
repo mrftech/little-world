@@ -303,28 +303,6 @@ export function ParentPanel({ onClose }: { onClose: () => void }) {
                       }
                     />
                   </Field>
-                  <Field
-                    id="find-choices"
-                    label="Find the animal: choices"
-                    className="animal-view-setting"
-                    description="How many friends to pick from when listening for a mystery sound. Two is easiest; all six is the biggest challenge."
-                  >
-                    <SegmentedControl
-                      id="find-choices"
-                      label="Find the animal: choices"
-                      labelledBy="find-choices-label"
-                      describedBy="find-choices-description"
-                      value={String(preferences.findChoices)}
-                      options={[
-                        { value: '2', label: 'Two' },
-                        { value: '3', label: 'Three' },
-                        { value: '6', label: 'All six' },
-                      ]}
-                      onValueChange={(value) =>
-                        setPreferences({ findChoices: value === '2' ? 2 : value === '6' ? 6 : 3 })
-                      }
-                    />
-                  </Field>
                 </SettingsSection>
                 <SettingsSection title="Movement & breaks">
                   <Field

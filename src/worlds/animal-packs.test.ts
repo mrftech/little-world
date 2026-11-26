@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CATALOGUE_ANIMALS } from '../domain/animal-catalogue'
 import { FRIEND_IDS, NEW_FRIENDS } from '../domain/friends'
 import { ANIMALS } from '../domain/rules'
-import { DEFAULT_PACK, findPack, isPackId, nextPack, PACKS, packHasCalls } from './animal-packs'
+import { DEFAULT_PACK, findPack, isPackId, nextPack, PACKS } from './animal-packs'
 
 describe('animal packs', () => {
   it('keep new friends consistent with the catalogue', () => {
@@ -24,11 +24,12 @@ describe('animal packs', () => {
       expect(new Set(pack.friends.map((f) => f.id)).size).toBe(pack.friends.length)
     }
   })
-  it('says something only where there is a recorded call', () => {
-    expect(packHasCalls(findPack('farm'))).toBe(true)
-    expect(packHasCalls(findPack('sea'))).toBe(false)
-    expect(packHasCalls(findPack('pets'))).toBe(false)
-    expect(findPack('sea').friends[0].greeting).toMatch(/^Hello, /)
+  it('greets every friend by name, since there are no animal sounds yet', () => {
+    for (const pack of PACKS)
+      for (const friend of pack.friends) {
+        expect(friend.greeting).toBe(`Hello, ${friend.name.toLowerCase()}!`)
+        expect(friend.together).toBe(`Can you say ${friend.name.toLowerCase()}?`)
+      }
   })
   it('cycles through every pack and validates ids', () => {
     let pack = PACKS[0]

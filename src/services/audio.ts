@@ -2,16 +2,10 @@ import { FRIEND_IDS, type FriendId } from '../domain/friends'
 import { ANIMALS, LIMITS } from '../domain/rules'
 
 export type AnimalCueId = (typeof ANIMALS)[number]
-/** `<animal>-call` is the animal's call alone, with no spoken name. */
-export type CueId = FriendId | `${AnimalCueId}-call` | 'garden' | 'shape'
+export type CueId = FriendId | 'garden' | 'shape'
 export type CueResult = 'played' | 'suppressed' | 'unavailable'
 export type RhythmInstrument = 'marimba' | 'kalimba' | 'chimes'
-const CUES: CueId[] = [
-  ...FRIEND_IDS,
-  ...ANIMALS.map((id) => `${id}-call` as const),
-  'garden',
-  'shape',
-]
+const CUES: CueId[] = [...FRIEND_IDS, 'garden', 'shape']
 type NoteVoice = { oscillators: OscillatorNode[]; remaining: number; envelope: GainNode }
 const NOTE_TIMBRES: Record<
   RhythmInstrument,
