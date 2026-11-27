@@ -4,6 +4,7 @@ import { WORLDS, type WorldId } from '../domain/rules'
 import { Animals } from './animals'
 import { AnimalTools } from './animal-tools'
 import { Garden } from './garden'
+import { GardenTools } from './garden-tools'
 import { Rhythm } from './rhythm'
 import { Shapes } from './shapes'
 
@@ -26,6 +27,7 @@ const PRESENTATION: Record<WorldId, WorldPresentation> = {
     shortName: 'Garden',
     Icon: Flower2,
     Scene: Garden,
+    Tools: GardenTools,
     windDownPrompt: 'Can you find a leaf, flower, or tiny sprout together?',
   },
   animals: {

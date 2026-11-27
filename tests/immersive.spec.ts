@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { plantingView } from './garden-plant'
 
 test('phone mode control stays visible without covering the shape palette', async ({
   page,
@@ -58,6 +59,7 @@ test('Start enters fullscreen, exit pauses, Resume restores it, and End play rel
 test('all worlds fill the viewport without page chrome, including denied fullscreen and ultrawide', async ({
   page,
 }, testInfo) => {
+  await plantingView(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     Element.prototype.requestFullscreen = () =>

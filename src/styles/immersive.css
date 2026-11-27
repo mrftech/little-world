@@ -164,8 +164,14 @@ html.playing-full-viewport body {
   opacity: 0.85;
 }
 .immersive-play .garden-plant {
-  width: clamp(88px, 10vmin, 160px);
-  height: clamp(110px, 12.5vmin, 200px);
+  width: clamp(96px, 16vmin, 220px);
+  height: clamp(86px, 14.2vmin, 196px);
+}
+.immersive-play .garden-plant img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .scene-sky {
   position: absolute;
@@ -1558,6 +1564,7 @@ html.playing-full-viewport body {
   /* A long name needs a wider cell, so such a group stands two across. */
   .meadow-field.meadow-long {
     --cols: 2;
+    --meadow-rows: var(--rows-long, 2);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {

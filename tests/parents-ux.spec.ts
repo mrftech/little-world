@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { openParentSettings as openParents } from './parent-settings'
+import { plantingView } from './garden-plant'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -31,6 +32,7 @@ test('closing Parents does not steal focus from a newly focused control', async 
 test('one top mode control survives scrolling, backgrounding and direct resume', async ({
   page,
 }, info) => {
+  await plantingView(page)
   await windowed(page)
   await page.goto('/play/garden')
   await page.getByRole('button', { name: "Let's play" }).click()
@@ -154,7 +156,7 @@ test('sound preview works in Parents and respects mute and zero volume', async (
 })
 
 /** Six full animal clips, six call-only clips, and the garden and shape effects. */
-const CLIP_COUNT = 145
+const CLIP_COUNT = 175
 
 test('a stalled preview times out without losing controls or starting a late sound', async ({
   page,

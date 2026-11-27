@@ -6,7 +6,7 @@ import { ControlLabel } from '../components/ui/control-label'
 import { Text } from '../components/ui/typography'
 import { WorldSurface } from '../components/world-surface'
 import { CALL_VISIBLE_MS } from './animal-data'
-import type { Friend, Pack } from './animal-packs'
+import type { Friend, Group } from './animal-packs'
 
 /* The meadow view, for older children and brothers and sisters sharing one screen.
    A small named group of friends (the furry pets, the big swimmers) stands together,
@@ -19,10 +19,22 @@ type Calling = { id: number; animal: Friend }
 
 /** Names this long (Hippopotamus, Caterpillar) get a wider cell on a phone. */
 const LONG_WORD = 10
-const isLong = (friends: readonly Friend[]) =>
-  friends.some((friend) => friend.name.split(' ').some((word) => word.length >= LONG_WORD))
+const isLong = (friends: readonly Friend[], garden: boolean) =>
+  friends.some(
+    (friend) =>
+      friend.name.split(' ').some((word) => word.length >= (garden ? LONG_WORD - 1 : LONG_WORD)) ||
+      // Garden pictures such as Seed packet are as wide as one long word.
+      (garden && friend.name.length >= LONG_WORD + 1),
+  )
 
-export function AnimalMeadow({ pack }: { pack: Pack }) {
+/** `garden` swaps the wording for the Garden's pictures, which are things, not animals. */
+export function AnimalMeadow({
+  pack,
+  garden = false,
+}: {
+  pack: { friends: readonly Friend[]; groups: readonly Group[] }
+  garden?: boolean
+}) {
   const { admit, cue } = usePlay()
   const [groupIndex, setGroupIndex] = useState(0)
   const [calling, setCalling] = useState<Calling | null>(null)
@@ -66,16 +78,18 @@ export function AnimalMeadow({ pack }: { pack: Pack }) {
     '--count': friends.length,
     '--cols-land': friends.length,
     ...(friends.length <= 3 ? { '--meadow-rows': 1 } : {}),
+    // On a phone a long name makes the group two across, so six need three rows.
+    '--rows-long': Math.ceil(friends.length / 2),
   } as CSSProperties
   return (
     <>
       <WorldSurface
-        name="Animal Discovery"
+        name={garden ? 'Magic Garden' : 'Animal Discovery'}
         className={`animals-surface animals-meadow meadow-grouped ${twoLine ? 'meadow-two-line' : ''}`}
         onExplore={callNext}
       >
         <div
-          className={`meadow-field ${isLong(friends) ? 'meadow-long' : ''}`}
+          className={`meadow-field ${isLong(friends, garden) ? 'meadow-long' : ''}`}
           style={style}
           key={group.title}
         >
@@ -133,7 +147,7 @@ export function AnimalMeadow({ pack }: { pack: Pack }) {
             <Button
               variant="outline"
               className="meadow-next"
-              aria-label={`Next friends: ${next.title}`}
+              aria-label={`${garden ? 'Next group' : 'Next friends'}: ${next.title}`}
               onClick={nextGroup}
             >
               <ControlLabel>Next</ControlLabel>
@@ -162,7 +176,7 @@ export function AnimalMeadow({ pack }: { pack: Pack }) {
       >
         {calling
           ? `${calling.animal.greeting}`
-          : `${group.title}: ${friends.length} animal friends are here${groups.length > 1 ? `, group ${(groupIndex % groups.length) + 1} of ${groups.length}. Use Next friends for the next group` : ''}. Tap one to hear it, or press a key for the next friend.`}
+          : `${group.title}: ${friends.length} ${garden ? 'pictures' : 'animal friends'} are here${groups.length > 1 ? `, group ${(groupIndex % groups.length) + 1} of ${groups.length}. Use Next for the next group` : ''}. Tap one to hear it, or press a key for the next one.`}
       </Text>
     </>
   )

@@ -1,8 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
-import { NEW_FRIENDS } from '../src/domain/friends'
+import { GARDEN_ITEMS, NEW_FRIENDS } from '../src/domain/friends'
 import { createProductionHost } from './production-host'
 import { openParentSettings as openParents } from './parent-settings'
+import { plantingView } from './garden-plant'
 
 async function startWorld(page: Page, world: string) {
   await page.goto(`/play/${world}`)
@@ -45,6 +46,7 @@ test('parent settings close back to welcome without disabling Start', async ({ p
 test('start guard, deterministic keyboard play, flooding, and fresh world state', async ({
   page,
 }) => {
+  await plantingView(page)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await startWorld(page, 'garden')
@@ -95,14 +97,22 @@ test('all animals respond visually and every bundled audio clip decodes', async 
         await context.close()
       }
     },
-    NEW_FRIENDS.map((friend) => friend.id),
+    [...NEW_FRIENDS, ...GARDEN_ITEMS].map((friend) => friend.id),
   )
   const pictures = await page.evaluate(
     async (ids) => Promise.all(ids.map(async (id) => (await fetch(`/animals/${id}.webp`)).status)),
-    ['cow', 'sheep', 'pig', 'horse', 'duck', 'dog', ...NEW_FRIENDS.map((friend) => friend.id)],
+    [
+      'cow',
+      'sheep',
+      'pig',
+      'horse',
+      'duck',
+      'dog',
+      ...[...NEW_FRIENDS, ...GARDEN_ITEMS].map((friend) => friend.id),
+    ],
   )
   expect(pictures.every((status) => status === 200)).toBe(true)
-  expect(durations).toHaveLength(145)
+  expect(durations).toHaveLength(175)
   durations.forEach((duration) => {
     expect(duration).toBeGreaterThan(0)
     expect(duration).toBeLessThanOrEqual(3)
@@ -748,6 +758,7 @@ test('core screens have no serious accessibility violations or horizontal overfl
 test('native touch produces exactly one response and landscape controls stay reachable', async ({
   page,
 }, testInfo) => {
+  await plantingView(page)
   test.skip(testInfo.project.name !== 'touch', 'Native touch coverage uses the touch project')
   // Emulate orientation with a resizable window; actual fullscreen is covered separately.
   await page.addInitScript(() => {
@@ -770,12 +781,13 @@ test('native touch produces exactly one response and landscape controls stay rea
 test('operating-system reduced motion is honored without overriding it in settings', async ({
   page,
 }) => {
+  await plantingView(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await startWorld(page, 'garden')
   await page.getByRole('group', { name: 'Magic Garden play area' }).press('a')
   expect(
     await page
-      .getByRole('button', { name: 'Flower 1', exact: true })
+      .getByRole('button', { name: 'Rose 1', exact: true })
       .evaluate((element) => getComputedStyle(element).animationName),
   ).toBe('none')
   await openParents(page)
@@ -1087,4 +1099,54 @@ test('every friend of every place appears in some group of the together view', a
     await area.getByRole('button', { name: /^Next friends: / }).click()
   }
   expect(seen.size).toBeGreaterThanOrEqual(16)
+})
+
+test('the Garden opens Together, and its tools tray visits places and the One and Plant views', async ({
+  page,
+}) => {
+  await startWorld(page, 'garden')
+  const area = page.getByRole('group', { name: 'Magic Garden play area' })
+  // Together is the default: one named group, nothing planted.
+  await expect(area.getByRole('button', { name: 'This is a rose' })).toBeVisible()
+  await expect(area.getByRole('button', { name: /^This is / })).toHaveCount(4)
+  await expect(area.getByRole('button', { name: 'Next group: Tall flowers' })).toBeVisible()
+  await expect(page.locator('.garden-plant')).toHaveCount(0)
+  const gardenTray = async () => {
+    const tray = page.getByRole('group', { name: 'Garden tools', exact: true })
+    if (!(await tray.isVisible()))
+      await page.getByRole('button', { name: /^Garden tools\./ }).click()
+    await expect(tray).toBeVisible()
+    return tray
+  }
+  const choose = async (name: string) => {
+    const tray = await gardenTray()
+    await tray.getByRole('button', { name, exact: true }).click()
+    await expect(tray).toHaveCount(0)
+  }
+  for (const [place, first] of [
+    ['Veg patch', 'This is a carrot'],
+    ['Fruit', 'This is a strawberry'],
+    ['Trees', 'This is an oak'],
+    ['Garden things', 'This is a watering can'],
+  ]) {
+    await choose(place === 'Garden things' ? 'Things' : place)
+    await expect(page.getByRole('button', { name: /^Garden tools\./ })).toContainText(
+      place === 'Garden things' ? 'Things' : place,
+    )
+    await expect(area.getByRole('button', { name: first })).toBeVisible()
+  }
+  await choose('One')
+  await expect(area.getByRole('button', { name: 'This is a watering can' })).toBeVisible()
+  await choose('Flowers')
+  await choose('Plant')
+  // Planting says the current place's pictures in turn.
+  await area.press('a')
+  await area.press('b')
+  await expect(page.locator('.garden-plant')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: 'Rose 1', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Daisy 2', exact: true })).toBeVisible()
+  // The choice is kept.
+  await page.reload()
+  await page.getByRole('button', { name: "Let's play" }).click()
+  await expect(page.getByRole('button', { name: /^Garden tools\./ })).toContainText('Flowers')
 })

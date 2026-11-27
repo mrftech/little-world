@@ -148,7 +148,49 @@ export const NEW_FRIENDS = [
   { id: 'cage', name: 'Cage' },
 ] as const
 
+/** The Garden's pictures (flowers, vegetables, fruit, trees, tools), each with a
+ * picture in public/animals and a spoken name in public/audio like the animals.
+ * They are things, not animals, so they are not in the animal catalogue; the
+ * Garden's places are in src/worlds/garden-packs.ts. */
+export const GARDEN_ITEMS = [
+  { id: 'rose', name: 'Rose' },
+  { id: 'daisy', name: 'Daisy' },
+  { id: 'tulip', name: 'Tulip' },
+  { id: 'sunflower', name: 'Sunflower' },
+  { id: 'lavender', name: 'Lavender' },
+  { id: 'poppy', name: 'Poppy' },
+  { id: 'carrot', name: 'Carrot' },
+  { id: 'pea', name: 'Pea' },
+  { id: 'tomato', name: 'Tomato' },
+  { id: 'pumpkin', name: 'Pumpkin' },
+  { id: 'potato', name: 'Potato' },
+  { id: 'onion', name: 'Onion' },
+  { id: 'strawberry', name: 'Strawberry' },
+  { id: 'apple', name: 'Apple' },
+  { id: 'pear', name: 'Pear' },
+  { id: 'cherry', name: 'Cherry' },
+  { id: 'grape', name: 'Grape' },
+  { id: 'banana', name: 'Banana' },
+  { id: 'oak', name: 'Oak' },
+  { id: 'pine', name: 'Pine' },
+  { id: 'apple-tree', name: 'Apple tree' },
+  { id: 'palm', name: 'Palm' },
+  { id: 'willow', name: 'Willow' },
+  { id: 'birch', name: 'Birch' },
+  { id: 'watering-can', name: 'Watering can' },
+  { id: 'spade', name: 'Spade' },
+  { id: 'wheelbarrow', name: 'Wheelbarrow' },
+  { id: 'seed-packet', name: 'Seed packet' },
+  { id: 'flower-pot', name: 'Flower pot' },
+  { id: 'rake', name: 'Rake' },
+] as const
+
 export type NewFriendId = (typeof NEW_FRIENDS)[number]['id']
+export type GardenItemId = (typeof GARDEN_ITEMS)[number]['id']
 /** Any animal that has a picture and a spoken name. */
-export type FriendId = AnimalId | NewFriendId
-export const FRIEND_IDS: readonly FriendId[] = [...ANIMALS, ...NEW_FRIENDS.map((f) => f.id)]
+export type FriendId = AnimalId | NewFriendId | GardenItemId
+export const FRIEND_IDS: readonly FriendId[] = [
+  ...ANIMALS,
+  ...NEW_FRIENDS.map((f) => f.id),
+  ...GARDEN_ITEMS.map((f) => f.id),
+]

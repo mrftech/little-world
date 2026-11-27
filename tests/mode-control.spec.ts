@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test'
+import { plantingView } from './garden-plant'
 
 test('one unblurred top control holds both ways and stays outside scrolling settings', async ({
   page,
 }, info) => {
+  await plantingView(page)
   await page.addInitScript(() => {
     Element.prototype.requestFullscreen = () =>
       Promise.reject(new DOMException('Windowed mode check', 'NotAllowedError'))

@@ -18,8 +18,9 @@ describe('world registry', () => {
     }
     expect(prompts.size).toBe(WORLD_REGISTRY.length)
   })
-  it('lets a world add its own play-toolbar tools, and only Animals does so far', () => {
+  it('lets a world add its own play-toolbar tools, Animals and the Garden so far', () => {
     expect(WORLD_REGISTRY.filter((world) => world.Tools).map((world) => world.id)).toEqual([
+      'garden',
       'animals',
     ])
   })

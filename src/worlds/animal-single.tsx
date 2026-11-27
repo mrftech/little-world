@@ -57,7 +57,15 @@ function release(element: HTMLElement, committed: boolean) {
   }
 }
 
-export function AnimalSingle({ friends }: { friends: readonly Friend[] }) {
+/** `garden` swaps the wording for the Garden's pictures, which are things, not animals. */
+export function AnimalSingle({
+  friends,
+  garden = false,
+}: {
+  friends: readonly Friend[]
+  garden?: boolean
+}) {
+  const noun = garden ? 'picture' : 'animal'
   const { admit, cue, paused } = usePlay()
   const [index, setIndex] = useState(0)
   const [calling, setCalling] = useState<number | null>(null)
@@ -198,7 +206,7 @@ export function AnimalSingle({ friends }: { friends: readonly Friend[] }) {
   return (
     <>
       <WorldSurface
-        name="Animal Discovery"
+        name={garden ? 'Magic Garden' : 'Animal Discovery'}
         className="animals-surface"
         // A tap on the open scene calls this animal again; a key moves on.
         onExplore={(point) => (point ? callAgain() : advance())}
@@ -214,7 +222,7 @@ export function AnimalSingle({ friends }: { friends: readonly Friend[] }) {
             <Button
               variant="plain"
               className="animal-peek animal-peek-previous"
-              aria-label={`Previous animal: ${previous.name}`}
+              aria-label={`Previous ${noun}: ${previous.name}`}
               onPointerUp={(event) => {
                 if (event.button === 0) step(-1)
               }}
@@ -234,7 +242,7 @@ export function AnimalSingle({ friends }: { friends: readonly Friend[] }) {
             <Button
               variant="plain"
               className="animal-peek animal-peek-next"
-              aria-label={`Next animal: ${next.name}`}
+              aria-label={`Next ${noun}: ${next.name}`}
               onPointerUp={(event) => {
                 if (event.button === 0) step(1)
               }}
@@ -397,7 +405,7 @@ export function AnimalSingle({ friends }: { friends: readonly Friend[] }) {
       >
         {calling
           ? animal.greeting
-          : `${animal.name}, animal ${index + 1} of ${friends.length}. Tap it to hear it. Swipe it sideways, tap the animal beside it, scroll, or use the arrow keys for another.`}
+          : `${animal.name}, ${noun} ${index + 1} of ${friends.length}. Tap it to hear it. Swipe it sideways, tap the ${noun} beside it, scroll, or use the arrow keys for another.`}
       </Text>
     </>
   )

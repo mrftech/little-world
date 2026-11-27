@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { openParentSettings } from './parent-settings'
+import { plantingView } from './garden-plant'
 
 type Probe = {
   enabled: boolean
@@ -86,6 +87,7 @@ async function pulse(page: Page, sequence: number) {
 test('native Kid Mode starts automatically, plays once per pulse and releases on pause and focus loss', async ({
   page,
 }, info) => {
+  await plantingView(page)
   await instrumentHost(page)
   await page.goto('/play/garden')
   await page.getByRole('button', { name: "Let's play" }).click()

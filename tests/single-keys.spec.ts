@@ -1,4 +1,5 @@
 import { test, expect, type Locator } from '@playwright/test'
+import { plantingView } from './garden-plant'
 
 async function dispatchKey(target: Locator, key: string, flags: Record<string, boolean> = {}) {
   return target.evaluate(
@@ -17,6 +18,7 @@ async function dispatchKey(target: Locator, key: string, flags: Record<string, b
 test('single named keys produce bounded play and suppress defaults even without Keyboard Lock', async ({
   page,
 }) => {
+  await plantingView(page)
   await page.addInitScript(() => {
     Element.prototype.requestFullscreen = () =>
       Promise.reject(new DOMException('Windowed fallback', 'NotAllowedError'))
@@ -78,6 +80,7 @@ test('single named keys produce bounded play and suppress defaults even without 
 test('single keys work across worlds and focused controls; pause and parent UI retain normal keys', async ({
   page,
 }) => {
+  await plantingView(page)
   await page.addInitScript(() => {
     Element.prototype.requestFullscreen = () =>
       Promise.reject(new DOMException('Windowed fallback', 'NotAllowedError'))
@@ -135,6 +138,7 @@ test('single keys work across worlds and focused controls; pause and parent UI r
 test('browser-delivered F keys do not refresh, move focus to browser UI or leave fullscreen during play', async ({
   page,
 }) => {
+  await plantingView(page)
   await page.clock.install()
   await page.goto('/play/garden')
   await page.getByRole('button', { name: "Let's play" }).click()
