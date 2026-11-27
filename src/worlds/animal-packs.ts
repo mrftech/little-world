@@ -17,6 +17,11 @@ const NEW_NAMES: Record<string, string> = Object.fromEntries(
   NEW_FRIENDS.map((friend) => [friend.id, friend.name]),
 )
 
+/** Homes are things, not animals, so they are introduced rather than greeted. */
+const HOME_IDS: ReadonlySet<string> = new Set([
+  'nest', 'burrow', 'den', 'cave', 'beehive', 'anthill', 'birdhouse', 'aquarium', 'cage',
+])
+
 function friend(id: FriendId): Friend {
   const name = (ANIMALS as readonly string[]).includes(id)
     ? ANIMAL_NAMES[id as AnimalId]
@@ -24,7 +29,9 @@ function friend(id: FriendId): Friend {
   return {
     id,
     name,
-    greeting: `Hello, ${name.toLowerCase()}!`,
+    greeting: HOME_IDS.has(id)
+      ? `This is ${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`
+      : `Hello, ${name.toLowerCase()}!`,
     together: `Can you say ${name.toLowerCase()}?`,
   }
 }
@@ -108,6 +115,10 @@ const GROUPS: Record<HabitatId, readonly GroupSpec[]> = {
   babies: [
     { title: 'Farm babies', ids: ['calf', 'lamb', 'piglet', 'foal', 'kid', 'chick'] },
     { title: 'More babies', ids: ['puppy', 'kitten', 'fawn', 'cub', 'tadpole'] },
+  ],
+  homes: [
+    { title: 'Wild homes', ids: ['nest', 'burrow', 'den', 'cave', 'beehive', 'anthill'] },
+    { title: 'Homes we make', ids: ['birdhouse', 'aquarium', 'cage'] },
   ],
   reptiles: [
     { title: 'Frogs and lizards', ids: ['frog', 'toad', 'salamander', 'lizard'] },

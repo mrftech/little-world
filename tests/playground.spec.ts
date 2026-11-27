@@ -102,7 +102,7 @@ test('all animals respond visually and every bundled audio clip decodes', async 
     ['cow', 'sheep', 'pig', 'horse', 'duck', 'dog', ...NEW_FRIENDS.map((friend) => friend.id)],
   )
   expect(pictures.every((status) => status === 200)).toBe(true)
-  expect(durations).toHaveLength(136)
+  expect(durations).toHaveLength(145)
   durations.forEach((duration) => {
     expect(duration).toBeGreaterThan(0)
     expect(duration).toBeLessThanOrEqual(3)
@@ -991,6 +991,7 @@ test('the tools tray visits other places, each with its own friends, and the cho
     'Bugs',
     'Reptiles',
     'Babies',
+    'Homes',
   ]) {
     await pick(page, place)
     await expect

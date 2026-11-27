@@ -154,7 +154,7 @@ test('sound preview works in Parents and respects mute and zero volume', async (
 })
 
 /** Six full animal clips, six call-only clips, and the garden and shape effects. */
-const CLIP_COUNT = 136
+const CLIP_COUNT = 145
 
 test('a stalled preview times out without losing controls or starting a late sound', async ({
   page,

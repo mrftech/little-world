@@ -136,6 +136,16 @@ export const NEW_FRIENDS = [
   { id: 'fawn', name: 'Fawn' },
   { id: 'cub', name: 'Bear cub' },
   { id: 'tadpole', name: 'Tadpole' },
+  // Homes
+  { id: 'nest', name: 'Nest' },
+  { id: 'burrow', name: 'Burrow' },
+  { id: 'den', name: 'Den' },
+  { id: 'cave', name: 'Cave' },
+  { id: 'beehive', name: 'Beehive' },
+  { id: 'anthill', name: 'Anthill' },
+  { id: 'birdhouse', name: 'Birdhouse' },
+  { id: 'aquarium', name: 'Aquarium' },
+  { id: 'cage', name: 'Cage' },
 ] as const
 
 export type NewFriendId = (typeof NEW_FRIENDS)[number]['id']

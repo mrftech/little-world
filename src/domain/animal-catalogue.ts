@@ -5,7 +5,7 @@
    assets that arrive per animal; `hasCall` says only whether a recognisable
    call is worth sourcing. */
 
-export type AnimalGroup = 'mammal' | 'bird' | 'reptile' | 'amphibian' | 'fish' | 'invertebrate'
+export type AnimalGroup = 'mammal' | 'bird' | 'reptile' | 'amphibian' | 'fish' | 'invertebrate' | 'home'
 export type HabitatId =
   | 'farm'
   | 'pets'
@@ -17,6 +17,7 @@ export type HabitatId =
   | 'bugs'
   | 'reptiles'
   | 'babies'
+  | 'homes'
 /** 1 = very familiar and easy to recognise (the first pictures to make); 3 = later. */
 export type Tier = 1 | 2 | 3
 
@@ -977,6 +978,69 @@ export const CATALOGUE_ANIMALS: readonly CatalogueAnimal[] = [
     tier: 1,
     habitats: ['babies'],
   },
+  {
+    id: 'nest',
+    name: 'Nest',
+    group: 'home',
+    tier: 2,
+    habitats: ['homes'],
+  },
+  {
+    id: 'burrow',
+    name: 'Burrow',
+    group: 'home',
+    tier: 2,
+    habitats: ['homes'],
+  },
+  {
+    id: 'den',
+    name: 'Den',
+    group: 'home',
+    tier: 2,
+    habitats: ['homes'],
+  },
+  {
+    id: 'cave',
+    name: 'Cave',
+    group: 'home',
+    tier: 2,
+    habitats: ['homes'],
+  },
+  {
+    id: 'beehive',
+    name: 'Beehive',
+    group: 'home',
+    tier: 2,
+    habitats: ['homes'],
+  },
+  {
+    id: 'anthill',
+    name: 'Anthill',
+    group: 'home',
+    tier: 2,
+    habitats: ['homes'],
+  },
+  {
+    id: 'birdhouse',
+    name: 'Birdhouse',
+    group: 'home',
+    tier: 2,
+    habitats: ['homes'],
+  },
+  {
+    id: 'aquarium',
+    name: 'Aquarium',
+    group: 'home',
+    tier: 2,
+    habitats: ['homes'],
+  },
+  {
+    id: 'cage',
+    name: 'Cage',
+    group: 'home',
+    tier: 2,
+    habitats: ['homes'],
+  },
 ]
 
 export const HABITATS: readonly Habitat[] = [
@@ -1198,6 +1262,22 @@ export const HABITATS: readonly Habitat[] = [
       'fawn',
       'cub',
       'tadpole',
+    ],
+  },
+  {
+    id: 'homes',
+    title: 'Homes',
+    invitation: 'Places to live.',
+    animals: [
+      'nest',
+      'burrow',
+      'den',
+      'cave',
+      'beehive',
+      'anthill',
+      'birdhouse',
+      'aquarium',
+      'cage',
     ],
   },
 ]

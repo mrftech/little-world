@@ -6,6 +6,7 @@ import {
   Cat,
   Eye,
   Fish,
+  House,
   Mountain,
   Palmtree,
   Tractor,
@@ -46,6 +47,7 @@ const PLACE_ICON: Record<HabitatId, Icon> = {
   bugs: Bug,
   reptiles: Turtle,
   babies: Baby,
+  homes: House,
 }
 /** Shorter names keep every chip to one line. */
 const CHIP_NAME: Partial<Record<HabitatId, string>> = { jungle: 'Jungle', reptiles: 'Reptiles' }

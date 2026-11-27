@@ -24,10 +24,14 @@ describe('animal packs', () => {
       expect(new Set(pack.friends.map((f) => f.id)).size).toBe(pack.friends.length)
     }
   })
-  it('greets every friend by name, since there are no animal sounds yet', () => {
+  it('greets every friend by name, and introduces homes, since there are no animal sounds yet', () => {
     for (const pack of PACKS)
       for (const friend of pack.friends) {
-        expect(friend.greeting).toBe(`Hello, ${friend.name.toLowerCase()}!`)
+        expect(friend.greeting).toBe(
+          pack.id === 'homes'
+            ? `This is ${/^[aeiou]/i.test(friend.name) ? 'an' : 'a'} ${friend.name.toLowerCase()}`
+            : `Hello, ${friend.name.toLowerCase()}!`,
+        )
         expect(friend.together).toBe(`Can you say ${friend.name.toLowerCase()}?`)
       }
   })
