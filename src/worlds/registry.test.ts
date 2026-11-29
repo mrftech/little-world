@@ -18,10 +18,11 @@ describe('world registry', () => {
     }
     expect(prompts.size).toBe(WORLD_REGISTRY.length)
   })
-  it('lets a world add its own play-toolbar tools, Animals and the Garden so far', () => {
+  it('lets a world add its own play-toolbar tools, the Garden, Animals and Shapes so far', () => {
     expect(WORLD_REGISTRY.filter((world) => world.Tools).map((world) => world.id)).toEqual([
       'garden',
       'animals',
+      'shapes',
     ])
   })
   it('finds known worlds and rejects unknown or missing ids', () => {

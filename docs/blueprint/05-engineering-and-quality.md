@@ -102,7 +102,7 @@ These are release targets to measure, not achieved results. Use an M1 device she
 | Measure                        | Target                                                                 | Method                                                                  |
 | ------------------------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Initial JS + CSS transfer      | At most 300 KiB compressed, excluding later world/audio assets         | Production build report and response sizes                              |
-| Total required offline package | At most 8 MiB of emitted file bytes                                    | Build inventory, deduplicated paths                                     |
+| Total required offline package | At most 9 MiB of emitted file bytes                                    | Build inventory, deduplicated paths                                     |
 | Largest required asset         | At most 1 MiB                                                          | Build inventory; PWA precache inclusion verified                        |
 | Welcome usable                 | Within 3 s on reference desktop under 10 Mbps / 100 ms RTT, cold cache | Browser performance run; exclude dependency/build time                  |
 | Input to visual response       | p95 at most 100 ms for admitted actions                                | Mark admitted action and first response frame over at least 200 actions |

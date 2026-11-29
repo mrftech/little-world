@@ -23,8 +23,9 @@
 }
 
 :root {
-  --font-reading: 'LittleWorld Reading', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --font-bangla: 'Nirmala UI', 'Noto Sans Bengali', 'Bangla Sangam MN', 'Kohinoor Bangla', 'Vrinda';
+  --font-reading: 'LittleWorld Reading', var(--font-bangla), 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Nunito', var(--font-bangla), 'Segoe UI', system-ui, sans-serif;
   --type-display-size: clamp(2.5rem, 1.75rem + 4vw, 4.5rem);
   --type-heading-size: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
   --type-child-word-size: 1.5rem;

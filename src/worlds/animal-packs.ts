@@ -1,4 +1,5 @@
 import { HABITATS, type HabitatId } from '../domain/animal-catalogue'
+import { BANGLA_NAMES, type NameLanguage } from '../domain/bangla'
 import { NEW_FRIENDS, type FriendId } from '../domain/friends'
 import { ANIMALS, ANIMAL_NAMES, type AnimalId } from '../domain/rules'
 
@@ -11,6 +12,8 @@ export type Friend = {
   greeting: string
   /** The caregiver prompt under the name. */
   together: string
+  /** True for things that are introduced ("This is a rose") rather than greeted. */
+  introduces: boolean
 }
 
 const NEW_NAMES: Record<string, string> = Object.fromEntries(
@@ -19,7 +22,15 @@ const NEW_NAMES: Record<string, string> = Object.fromEntries(
 
 /** Homes are things, not animals, so they are introduced rather than greeted. */
 const HOME_IDS: ReadonlySet<string> = new Set([
-  'nest', 'burrow', 'den', 'cave', 'beehive', 'anthill', 'birdhouse', 'aquarium', 'cage',
+  'nest',
+  'burrow',
+  'den',
+  'cave',
+  'beehive',
+  'anthill',
+  'birdhouse',
+  'aquarium',
+  'cage',
 ])
 
 function friend(id: FriendId): Friend {
@@ -29,10 +40,38 @@ function friend(id: FriendId): Friend {
   return {
     id,
     name,
+    introduces: HOME_IDS.has(id),
     greeting: HOME_IDS.has(id)
       ? `This is ${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`
       : `Hello, ${name.toLowerCase()}!`,
     together: `Can you say ${name.toLowerCase()}?`,
+  }
+}
+
+/** The friend as it is shown and said in the chosen language. A picture with no
+ * Bangla name yet stays in English, matching its spoken clip. */
+export function localizeFriend(friend: Friend, language: NameLanguage): Friend {
+  const name = language === 'bn' ? BANGLA_NAMES[friend.id] : undefined
+  if (!name) return friend
+  return {
+    ...friend,
+    name,
+    greeting: friend.introduces ? `এটা একটা ${name}` : `হ্যালো, ${name}!`,
+    together: `বলো তো, ${name}!`,
+  }
+}
+export function localizePack<P extends { friends: readonly Friend[]; groups: readonly Group[] }>(
+  pack: P,
+  language: NameLanguage,
+): P {
+  if (language !== 'bn') return pack
+  return {
+    ...pack,
+    friends: pack.friends.map((friend) => localizeFriend(friend, language)),
+    groups: pack.groups.map((group) => ({
+      ...group,
+      friends: group.friends.map((friend) => localizeFriend(friend, language)),
+    })),
   }
 }
 

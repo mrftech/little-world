@@ -25,3 +25,28 @@ describe('garden packs', () => {
     expect(GARDEN_PACKS[0].friends[0].greeting).toBe('This is a rose')
   })
 })
+
+describe('Bangla names', () => {
+  it('shows Bangla names where they exist and keeps English elsewhere', async () => {
+    const { localizeFriend } = await import('./animal-packs')
+    const { findGardenPack } = await import('./garden-packs')
+    const rose = findGardenPack('flowers').friends[0]
+    expect(localizeFriend(rose, 'bn')).toMatchObject({ name: 'গোলাপ', greeting: 'এটা একটা গোলাপ' })
+    expect(localizeFriend(rose, 'en')).toBe(rose)
+    const lion = { ...rose, id: 'zzz' as never, name: 'Lion', introduces: false }
+    expect(localizeFriend(lion, 'bn').name).toBe('Lion')
+  })
+  it('has a Bangla name for every garden picture', async () => {
+    const { BANGLA_NAMES } = await import('../domain/bangla')
+    const { GARDEN_ITEMS } = await import('../domain/friends')
+    for (const item of GARDEN_ITEMS) expect(BANGLA_NAMES[item.id]).toBeTruthy()
+  })
+})
+
+describe('Bangla names for every picture', () => {
+  it('has a Bangla name for every friend picture', async () => {
+    const { BANGLA_NAMES } = await import('../domain/bangla')
+    const { FRIEND_IDS } = await import('../domain/friends')
+    for (const id of FRIEND_IDS) expect(BANGLA_NAMES[id], id).toBeTruthy()
+  })
+})

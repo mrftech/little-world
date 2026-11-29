@@ -216,7 +216,9 @@ html.playing-full-viewport body {
   box-shadow: 0 10px 28px #3c31421c;
 }
 .immersive-play .shape-palette {
-  flex-direction: column;
+  /* Eight shapes and a friend: two columns keep the palette on a short screen. */
+  display: grid;
+  grid-template-columns: repeat(2, 76px);
   gap: 6px;
 }
 .immersive-play .palette-button {
@@ -823,14 +825,15 @@ html.playing-full-viewport body {
   }
   .immersive-play .shape-palette {
     display: grid;
-    grid-template-columns: repeat(2, clamp(48px, 14vw, 62px));
+    /* Eight shapes and a friend: three across keeps them above the world dock. */
+    grid-template-columns: repeat(3, clamp(44px, 10vw, 56px));
     gap: 4px;
   }
   .immersive-play .palette-button {
-    width: clamp(48px, 14vw, 62px);
+    width: clamp(44px, 10vw, 56px);
     min-width: 0;
-    height: 56px;
-    min-height: 56px;
+    height: 50px;
+    min-height: 50px;
     padding: 3px 2px;
   }
   .immersive-play .palette-button > svg {
@@ -1587,4 +1590,227 @@ html.playing-full-viewport body {
   .play-toolbar .tray-trigger > .ui-control-label {
     display: none;
   }
+}
+
+/* Shape puzzles (match, build) and patterns. The picture area is a square in the
+   middle; the pieces wait in a tray below it. */
+.immersive-play .puzzle-surface {
+  container-type: size;
+}
+.puzzle-title {
+  position: absolute;
+  z-index: 2;
+  top: clamp(84px, 12%, 128px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  text-align: center;
+  color: #5b4d6b;
+  pointer-events: none;
+}
+.puzzle-canvas {
+  position: absolute;
+  left: 50%;
+  top: 21%;
+  transform: translateX(-50%);
+  height: min(44cqh, 88cqw);
+  aspect-ratio: 1;
+}
+.puzzle-slot {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--s) * 1%);
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  transform: translate(-50%, -50%);
+}
+.puzzle-slot > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(var(--r, 0deg));
+  opacity: 0.85;
+}
+.puzzle-slot-filled > svg {
+  opacity: 1;
+  filter: drop-shadow(0 4px 0 #645a6b14);
+  animation: plant-grow 0.3s ease-out;
+}
+.puzzle-slot-hint > svg {
+  animation: puzzle-pulse 0.7s ease-in-out 2;
+}
+.puzzle-tray {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(112px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 2cqw, 22px);
+  width: min(94cqw, 640px);
+}
+.puzzle-piece {
+  width: clamp(62px, 13cqmin, 100px);
+  height: clamp(62px, 13cqmin, 100px);
+  min-height: 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  touch-action: none;
+  cursor: grab;
+  transition: transform 0.18s ease;
+}
+.puzzle-piece-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.puzzle-piece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 0 #645a6b14);
+}
+.puzzle-piece-dragging {
+  z-index: 5;
+  cursor: grabbing;
+  transition: none;
+}
+.puzzle-wiggle {
+  animation: puzzle-wiggle 0.4s ease;
+}
+.pattern-row {
+  position: absolute;
+  left: 50%;
+  top: 27%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 2cqw, 20px);
+  width: min(94cqw, 760px);
+}
+.pattern-item {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 108px;
+  aspect-ratio: 1;
+}
+.pattern-item svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pattern-gap svg {
+  opacity: 0.85;
+}
+.pattern-gap-solved svg {
+  opacity: 1;
+  animation: plant-grow 0.3s ease-out;
+}
+.pattern-question {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #8a6bb8;
+  pointer-events: none;
+}
+@keyframes puzzle-wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -6deg;
+  }
+  75% {
+    rotate: 6deg;
+  }
+}
+@keyframes puzzle-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 #8a6bb800);
+  }
+  50% {
+    filter: drop-shadow(0 0 12px #8a6bb8);
+  }
+}
+
+/* A medium-height window: the palette would meet the world dock, so it goes three across. */
+@media (min-width: 641px) and (min-height: 501px) and (max-height: 760px) {
+  .immersive-play .shape-palette {
+    grid-template-columns: repeat(3, 66px);
+  }
+  .immersive-play .palette-button {
+    width: 66px;
+    min-width: 66px;
+    height: 64px;
+    min-height: 64px;
+  }
+}
+
+/* In the puzzles the spoken word takes the place of the title, above the picture. */
+.immersive-play .puzzle-surface .shape-feedback {
+  top: clamp(84px, 12%, 128px);
+  min-height: 0;
+  padding: 6px 28px;
+  border-radius: 26px;
+}
+
+/* A short landscape window (a phone on its side): the picture sits on the left, the
+   pieces wait in a column on the right, and the title is left out to save room. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .immersive-play .puzzle-title {
+    display: none;
+  }
+  .immersive-play .puzzle-canvas {
+    left: 34%;
+    top: 68px;
+    height: calc(100cqh - 172px);
+  }
+  .immersive-play .puzzle-tray {
+    left: auto;
+    right: 5%;
+    bottom: auto;
+    top: 96px;
+    transform: none;
+    width: min(38cqw, 330px);
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .immersive-play .puzzle-piece {
+    width: clamp(48px, 12cqmin, 64px);
+    height: clamp(48px, 12cqmin, 64px);
+  }
+  .immersive-play .pattern-row {
+    top: 78px;
+    width: min(88cqw, 560px);
+  }
+  .immersive-play .pattern-tray {
+    left: 50%;
+    right: auto;
+    top: 184px;
+    transform: translateX(-50%);
+    width: min(80cqw, 460px);
+    justify-content: center;
+  }
+  .immersive-play .puzzle-surface .shape-feedback {
+    top: 70px;
+    left: 34%;
+  }
+}
+.immersive-play .pattern-tray .puzzle-piece {
+  width: clamp(64px, 15cqmin, 104px);
+  height: clamp(64px, 15cqmin, 104px);
 }

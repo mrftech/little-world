@@ -6,7 +6,8 @@ import { AnimalTools } from './animal-tools'
 import { Garden } from './garden'
 import { GardenTools } from './garden-tools'
 import { Rhythm } from './rhythm'
-import { Shapes } from './shapes'
+import { Shapes } from './shapes-world'
+import { ShapeTools } from './shape-tools'
 
 /** Everything the app shell needs to present one world. Adding a world means
  * one entry in `WORLDS` (domain facts) and one entry here; the dock, play
@@ -41,6 +42,7 @@ const PRESENTATION: Record<WorldId, WorldPresentation> = {
     shortName: 'Shapes',
     Icon: ShapesIcon,
     Scene: Shapes,
+    Tools: ShapeTools,
     windDownPrompt: 'Can you spot a circle, square, or triangle nearby?',
   },
   rhythm: {

@@ -6,19 +6,37 @@ import { Button } from '../components/ui/button'
 import { Text } from '../components/ui/typography'
 import { WorldSurface } from '../components/world-surface'
 import { pointFromClient } from '../lib/utils'
+import { BANGLA_NAMES } from '../domain/bangla'
 import {
   ANIMALS,
   ANIMAL_NAMES,
   clampPoint,
-  COLORS,
   LIMITS,
-  SHAPES,
   type AnimalId,
   type Point,
   type ShapeKind,
 } from '../domain/rules'
+import {
+  ALL_SHAPES,
+  COLOR_IDS,
+  COLOR_VALUES,
+  colorCue,
+  cueName,
+  MAX_COUNT,
+  numberCue,
+  numeral,
+  SHAPE_COLOR,
+  shapeCue,
+  STARTER_SHAPES,
+  type ColorId,
+} from '../domain/shapes'
 
-type Shape = { id: number; kind: ShapeKind; color: string; point: Point }
+/** Where the n-th shape goes when counting: two tidy rows of five, clear of the palette. */
+function countPoint(index: number): Point {
+  return { x: 0.34 + (index % 5) * 0.135, y: 0.42 + (Math.floor(index / 5) % 2) * 0.26 }
+}
+
+type Shape = { id: number; kind: ShapeKind; color: string; colorId: ColorId; point: Point }
 type Visitor = { id: number; animal: AnimalId; point: Point }
 type Gesture = {
   pointerId: number
@@ -60,10 +78,11 @@ function starterShapes(width: number, height: number): Shape[] {
               { x: 0.83, y: 0.38 },
             ]
 
-  return SHAPES.map((kind, index) => ({
+  return STARTER_SHAPES.map((kind, index) => ({
     id: index,
     kind,
-    color: COLORS[index],
+    color: COLOR_VALUES[SHAPE_COLOR[kind]],
+    colorId: SHAPE_COLOR[kind],
     point: points[index],
   }))
 }
@@ -90,22 +109,30 @@ function nextShapePoint(index: number, width: number): Point {
           { x: 0.77, y: 0.25 },
           { x: 0.49, y: 0.56 },
         ]
-  return points[(index - SHAPES.length) % points.length]
+  const offset = index - STARTER_SHAPES.length
+  return points[((offset % points.length) + points.length) % points.length]
 }
 
-export function Shapes() {
-  const { admit, cue, paused } = usePlay()
+/** Free play. With `counting`, the scene starts empty and each shape added is counted
+ * aloud, one to ten, in the chosen language. */
+export function ShapePlay({ counting = false }: { counting?: boolean }) {
+  const { admit, cue, paused, preferences } = usePlay()
+  const language = preferences.nameLanguage
+  const placeColours = preferences.shapePlace === 'colours' && !counting
   const [shapes, setShapes] = useState<Shape[]>(() =>
-    starterShapes(
-      typeof window === 'undefined' ? 1280 : window.innerWidth,
-      typeof window === 'undefined' ? 800 : window.innerHeight,
-    ),
+    counting
+      ? []
+      : starterShapes(
+          typeof window === 'undefined' ? 1280 : window.innerWidth,
+          typeof window === 'undefined' ? 800 : window.innerHeight,
+        ),
   )
   const [visitors, setVisitors] = useState<Visitor[]>([])
   const [friendTool, setFriendTool] = useState(false)
   const [selected, setSelected] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<ShapeFeedback | null>(null)
-  const sequence = useRef(SHAPES.length)
+  const sequence = useRef(counting ? 0 : STARTER_SHAPES.length)
+  const countTimer = useRef<number[]>([])
   const feedbackSequence = useRef(0)
   const feedbackTimer = useRef<number>(0)
   const bounds = useRef<HTMLDivElement>(null)
@@ -128,10 +155,29 @@ export function Shapes() {
       setFeedback((current) => (current?.id === id ? null : current))
     }, 1250)
   }, [])
-  const showName = useCallback(
-    (kind: ShapeKind) => showFeedback(`${kind[0].toUpperCase()}${kind.slice(1)}!`),
-    [showFeedback],
-  )
+  const numberOf = (shape: Shape) => shapes.findIndex((item) => item.id === shape.id) + 1
+  /** What a shape is called right now: its number, its colour, or its shape. */
+  const labelOf = (shape: Shape) =>
+    counting
+      ? numeral(numberOf(shape), language)
+      : placeColours
+        ? cueName(colorCue(shape.colorId), language)
+        : cueName(shapeCue(shape.kind), language)
+  const speak = (shape: Shape, count = numberOf(shape)) => {
+    if (counting) {
+      const n = Math.min(Math.max(count, 1), MAX_COUNT)
+      showFeedback(`${numeral(n, language)} ${cueName(numberCue(n), language)}!`)
+      cue(numberCue(n))
+    } else if (placeColours) {
+      showFeedback(`${cueName(colorCue(shape.colorId), language)}!`)
+      cue(colorCue(shape.colorId))
+    } else {
+      showFeedback(`${cueName(shapeCue(shape.kind), language)}!`)
+      cue(shapeCue(shape.kind))
+    }
+  }
+  const animalName = (animal: AnimalId) =>
+    (language === 'bn' ? BANGLA_NAMES[animal] : undefined) ?? ANIMAL_NAMES[animal]
   const move = useCallback(
     (id: number, point: Point) =>
       setShapes((current) =>
@@ -139,24 +185,38 @@ export function Shapes() {
       ),
     [clamp],
   )
-  const spawn = (kind?: ShapeKind, at?: Point) => {
+  const spawn = (kind?: ShapeKind, at?: Point, colorId?: ColorId) => {
     if (!admit()) return
     setFriendTool(false)
     const id = sequence.current++
-    const shapeKind = kind ?? SHAPES[id % SHAPES.length]
-    const shape = {
+    const shapeKind = kind ?? ALL_SHAPES[id % ALL_SHAPES.length]
+    const paint =
+      colorId ?? (placeColours ? COLOR_IDS[id % COLOR_IDS.length] : SHAPE_COLOR[shapeKind])
+    const count = shapes.length + 1
+    const shape: Shape = {
       id,
       kind: shapeKind,
-      color: COLORS[SHAPES.indexOf(shapeKind)],
-      point: clamp(at ?? nextShapePoint(id, window.innerWidth)),
+      color: COLOR_VALUES[paint],
+      colorId: paint,
+      point: clamp(
+        at ?? (counting ? countPoint(count - 1) : nextShapePoint(id, window.innerWidth)),
+      ),
     }
     setShapes((current) => {
       if (current.length < LIMITS.shapes) return [...current, shape]
       const replace = current.findIndex((item) => item.id !== selected)
       return replace < 0 ? current : [...current.filter((_, index) => index !== replace), shape]
     })
-    showName(shapeKind)
-    cue('shape')
+    speak(shape, count)
+    if (counting && count >= MAX_COUNT) {
+      countTimer.current.push(
+        window.setTimeout(() => {
+          showFeedback(cueName('praise', language))
+          cue('praise')
+          countTimer.current.push(window.setTimeout(() => setShapes([]), 2400))
+        }, 1100),
+      )
+    }
   }
   const inviteFriend = (at?: Point) => {
     if (!admit()) return
@@ -164,12 +224,16 @@ export function Shapes() {
     const animal = ANIMALS[id % ANIMALS.length]!
     const visitor = { id, animal, point: clamp(at ?? nextShapePoint(id, window.innerWidth)) }
     setVisitors((current) => [...current.slice(-(LIMITS.effects - 1)), visitor])
-    showFeedback(`${ANIMAL_NAMES[animal]} joins!`)
+    showFeedback(language === 'bn' ? `${animalName(animal)}!` : `${animalName(animal)} joins!`)
     cue(animal)
   }
   const greetFriend = (visitor: Visitor) => {
     if (!admit()) return
-    showFeedback(`${ANIMAL_NAMES[visitor.animal]} says hello!`)
+    showFeedback(
+      language === 'bn'
+        ? `${animalName(visitor.animal)}!`
+        : `${animalName(visitor.animal)} says hello!`,
+    )
     cue(visitor.animal)
   }
   const finish = () => {
@@ -183,9 +247,8 @@ export function Shapes() {
       if (admit()) {
         move(selected, at)
         const shape = shapes.find((item) => item.id === selected)
-        if (shape) showName(shape.kind)
+        if (shape) speak(shape)
         finish()
-        cue('shape')
       }
     } else spawn(undefined, at)
   }
@@ -197,8 +260,7 @@ export function Shapes() {
     }
     setSelected(shape.id)
     moveOrigin.current = shape.point
-    showName(shape.kind)
-    cue('shape')
+    speak(shape)
   }
   const cancelGesture = useCallback(() => {
     if (frame.current) cancelAnimationFrame(frame.current)
@@ -249,10 +311,7 @@ export function Shapes() {
       if (pendingPoint.current) move(current.entityId, pendingPoint.current)
       finish()
     }
-    if (shape) {
-      showName(shape.kind)
-      cue('shape')
-    }
+    if (shape) speak(shape)
     if (frame.current) cancelAnimationFrame(frame.current)
     frame.current = 0
     pendingPoint.current = null
@@ -266,7 +325,13 @@ export function Shapes() {
       if (frame.current) cancelAnimationFrame(frame.current)
     }
   }, [paused, cancelGesture])
-  useEffect(() => () => window.clearTimeout(feedbackTimer.current), [])
+  useEffect(
+    () => () => {
+      window.clearTimeout(feedbackTimer.current)
+      countTimer.current.forEach((timer) => window.clearTimeout(timer))
+    },
+    [],
+  )
   useEffect(() => {
     const element = bounds.current
     if (!element) return
@@ -277,21 +342,38 @@ export function Shapes() {
     observer.observe(element)
     return () => observer.disconnect()
   }, [clamp, cancelGesture])
+  const palette = placeColours
+    ? COLOR_IDS.map((id) => ({
+        key: id,
+        kind: 'circle' as ShapeKind,
+        color: COLOR_VALUES[id],
+        label: cueName(colorCue(id), language),
+        aria: `Add a ${id} shape`,
+        add: () => spawn(undefined, undefined, id),
+      }))
+    : ALL_SHAPES.map((kind) => ({
+        key: kind,
+        kind,
+        color: COLOR_VALUES[SHAPE_COLOR[kind]],
+        label: cueName(shapeCue(kind), language),
+        aria: `Add ${kind}`,
+        add: () => spawn(kind),
+      }))
   return (
     <div className="shapes-layout" ref={bounds}>
       <div className="shape-tools" role="group" aria-label="Shape palette">
         <div className="shape-palette">
-          {SHAPES.map((kind, index) => (
+          {palette.map((item) => (
             <Button
               variant="plain"
-              key={kind}
+              key={item.key}
               className="palette-button"
-              aria-label={`Add ${kind}`}
-              onClick={() => spawn(kind)}
+              aria-label={item.aria}
+              onClick={item.add}
             >
-              <ShapeArtwork kind={kind} color={COLORS[index]} />
+              <ShapeArtwork kind={item.kind} color={item.color} />
               <Text as="span" variant="support" className="shape-choice-name">
-                {kind[0].toUpperCase() + kind.slice(1)}
+                {item.label}
               </Text>
             </Button>
           ))}
@@ -309,7 +391,7 @@ export function Shapes() {
           >
             <PawPrint size={32} aria-hidden="true" />
             <Text as="span" variant="support" className="shape-choice-name">
-              Friend
+              {language === 'bn' ? 'বন্ধু' : 'Friend'}
             </Text>
           </Button>
         </div>
@@ -354,7 +436,7 @@ export function Shapes() {
           if (delta && !event.ctrlKey && !event.altKey && !event.metaKey) {
             event.preventDefault()
             move(selected, { x: shape.point.x + delta.x, y: shape.point.y + delta.y })
-            showName(shape.kind)
+            showFeedback(`${labelOf(shape)}!`)
             return true
           }
           return false
@@ -382,7 +464,7 @@ export function Shapes() {
           >
             <ShapeArtwork kind={shape.kind} color={shape.color} />
             <Text as="span" variant="control" className="play-shape-name" aria-hidden="true">
-              {shape.kind[0].toUpperCase() + shape.kind.slice(1)}
+              {labelOf(shape)}
             </Text>
           </Button>
         ))}
@@ -402,7 +484,7 @@ export function Shapes() {
           >
             <AnimalArtwork animal={visitor.animal} />
             <Text as="span" variant="control" className="shape-visitor-name" aria-hidden="true">
-              {ANIMAL_NAMES[visitor.animal]}
+              {animalName(visitor.animal)}
             </Text>
           </Button>
         ))}

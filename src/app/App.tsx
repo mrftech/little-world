@@ -19,7 +19,7 @@ import { ControlLabel } from '../components/ui/control-label'
 import { Dialog } from '../components/ui/dialog'
 import { Link } from '../components/ui/link'
 import { Text, Heading } from '../components/ui/typography'
-import { Chooser, NotFound, Parents, SoundButton, Welcome } from '../pages'
+import { Chooser, LanguageButton, NotFound, Parents, SoundButton, Welcome } from '../pages'
 import { isWorldPath } from '../domain/rules'
 import { findWorld, WORLD_REGISTRY } from '../worlds/registry'
 import { requestPlayFullscreen } from '../services/fullscreen'
@@ -46,6 +46,7 @@ function Header({ playing }: { playing: boolean }) {
               <Grid2X2 size={20} />
               <ControlLabel className="control-label">Our worlds</ControlLabel>
             </Button>
+            <LanguageButton />
             <SoundButton />
             {started && (
               <Button variant="ghost" size="icon" onClick={() => pause()} aria-label="Pause play">
@@ -106,6 +107,7 @@ function PlayScreen() {
           {Tools && <Tools />}
         </div>
         <div className="play-toolbar-right">
+          <LanguageButton />
           <SoundButton />
           <Button variant="ghost" size="icon" onClick={() => pause()} aria-label="Pause play">
             <Pause size={21} />

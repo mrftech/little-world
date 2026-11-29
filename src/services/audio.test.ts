@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SHAPE_CUE_IDS } from '../domain/shapes'
 import { PlayAudio } from './audio'
 
 function setup({ rejectResume = false, deferDecode = false } = {}) {
@@ -48,7 +49,7 @@ function setup({ rejectResume = false, deferDecode = false } = {}) {
   return { audio: new PlayAudio(), sources, resolves, decode, gain }
 }
 /** Six full animal clips, six call-only clips, and the garden and shape effects. */
-const CLIP_COUNT = 175
+const CLIP_COUNT = 175 + SHAPE_CUE_IDS.length
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -211,5 +212,33 @@ describe('the newest spoken name wins', () => {
     expect(sources).toHaveLength(1)
     audio.dispose()
     vi.useRealTimers()
+  })
+})
+
+describe('spoken name language', () => {
+  it('loads the Bangla clip where one exists and the English clip otherwise', async () => {
+    const { audio } = setup()
+    audio.setLanguage('bn')
+    await audio.unlockFromGesture()
+    const urls = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.map((c) => String(c[0]))
+    expect(urls).toContain('/audio/rose-bn.mp3')
+    expect(urls).toContain('/audio/poppy-bn.mp3')
+    expect(urls).toContain('/audio/garden.mp3')
+    expect(urls).not.toContain('/audio/rose.mp3')
+    expect(urls).not.toContain('/audio/garden-bn.mp3')
+  })
+  it('keeps loaded clips when the language changes, loading only the Bangla ones', async () => {
+    const { audio } = setup()
+    await audio.unlockFromGesture()
+    const calls = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls
+    const before = calls.length
+    audio.setLanguage('bn')
+    await vi.waitFor(() => expect(calls.length).toBeGreaterThan(before))
+    const urls = calls.slice(before).map((c) => String(c[0]))
+    expect(urls.every((url) => url.endsWith('-bn.mp3'))).toBe(true)
+    const afterBangla = calls.length
+    audio.setLanguage('en')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(calls.length).toBe(afterBangla)
   })
 })

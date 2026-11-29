@@ -58,9 +58,10 @@ export function PlayProvider({ children }: { children: ReactNode }) {
   const unlock = useCallback(() => {
     const audio = getAudio()
     audio.setPreferences(preferences.muted, preferences.volume)
+    audio.setLanguage(preferences.nameLanguage)
     void audio.unlockFromGesture().then((success) => setAudioUnavailable(!success))
     audio.setEnabled(true)
-  }, [getAudio, preferences.muted, preferences.volume])
+  }, [getAudio, preferences.muted, preferences.volume, preferences.nameLanguage])
   const pause = useCallback((reason: Exclude<PauseReason, null> = 'manual') => {
     entry.current++
     entryPending.current = false
@@ -136,6 +137,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
       const next = { ...preferences, ...patch, schemaVersion: 1 as const }
       setPersistent(savePreferences(next))
       audioRef.current?.setPreferences(next.muted, next.volume)
+      audioRef.current?.setLanguage(next.nameLanguage)
       updatePreferences(next)
     },
     [preferences],
@@ -144,6 +146,7 @@ export function PlayProvider({ children }: { children: ReactNode }) {
     setPersistent(resetPreferences())
     updatePreferences({ ...DEFAULTS })
     audioRef.current?.setPreferences(DEFAULTS.muted, DEFAULTS.volume)
+    audioRef.current?.setLanguage(DEFAULTS.nameLanguage)
   }, [])
   const openParents = useCallback(() => {
     pause()

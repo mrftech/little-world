@@ -1,6 +1,7 @@
 import { usePlay } from '../app/context'
 import { AnimalMeadow } from './animal-meadow'
-import { findPack } from './animal-packs'
+import { useMemo } from 'react'
+import { findPack, localizePack } from './animal-packs'
 import { AnimalSingle } from './animal-single'
 
 /** Animal Discovery. The place being visited (the farm, the sea...) decides which
@@ -8,7 +9,9 @@ import { AnimalSingle } from './animal-single'
  * a small group stands together. */
 export function Animals() {
   const { preferences } = usePlay()
-  const pack = findPack(preferences.animalPack)
+  const language = preferences.nameLanguage
+  const found = findPack(preferences.animalPack)
+  const pack = useMemo(() => localizePack(found, language), [found, language])
   // Keyed by place, so each visit starts from its first friend.
   return preferences.animalView === 'meadow' ? (
     <AnimalMeadow key={pack.id} pack={pack} />

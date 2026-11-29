@@ -1,3 +1,5 @@
+import type { NameLanguage } from '../domain/bangla'
+import { isShapeMode, isShapePlace, type ShapeMode, type ShapePlace } from '../domain/shapes'
 import type { HabitatId } from '../domain/animal-catalogue'
 import { DEFAULT_PACK, isPackId } from '../worlds/animal-packs'
 import { DEFAULT_GARDEN_PLACE, isGardenPlace, type GardenPlaceId } from '../worlds/garden-packs'
@@ -17,6 +19,12 @@ export type Preferences = {
   gardenView: 'one' | 'together' | 'plant'
   /** Which garden place: flowers, the veg patch, fruit, trees or garden things. */
   gardenPlace: GardenPlaceId
+  /** The language of the spoken names: English, or Bangla where a clip exists. */
+  nameLanguage: NameLanguage
+  /** Shape Playground: free play, match, build, count or pattern. */
+  shapeMode: ShapeMode
+  /** Shape Playground free play: pick from the shapes or from the colours. */
+  shapePlace: ShapePlace
 }
 export const PREFERENCE_KEY = 'littleworld.preferences.v1'
 export const DEFAULTS: Preferences = {
@@ -30,6 +38,9 @@ export const DEFAULTS: Preferences = {
   animalPack: DEFAULT_PACK,
   gardenView: 'together',
   gardenPlace: DEFAULT_GARDEN_PLACE,
+  nameLanguage: 'en',
+  shapeMode: 'play',
+  shapePlace: 'shapes',
 }
 
 export function validatePreferences(raw: unknown): Preferences {
@@ -71,6 +82,9 @@ export function validatePreferences(raw: unknown): Preferences {
         ? value.gardenView
         : DEFAULTS.gardenView,
     gardenPlace: isGardenPlace(value.gardenPlace) ? value.gardenPlace : DEFAULTS.gardenPlace,
+    nameLanguage: value.nameLanguage === 'bn' ? 'bn' : 'en',
+    shapeMode: isShapeMode(value.shapeMode) ? value.shapeMode : DEFAULTS.shapeMode,
+    shapePlace: isShapePlace(value.shapePlace) ? value.shapePlace : DEFAULTS.shapePlace,
   }
 }
 export function loadPreferences(): { value: Preferences; persistent: boolean } {

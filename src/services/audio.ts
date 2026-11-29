@@ -1,13 +1,21 @@
+import { BANGLA_NAMES, type NameLanguage } from '../domain/bangla'
+import { SHAPE_CUE_IDS, type ShapeCueId } from '../domain/shapes'
 import { FRIEND_IDS, type FriendId } from '../domain/friends'
 import { ANIMALS, LIMITS } from '../domain/rules'
 
 export type AnimalCueId = (typeof ANIMALS)[number]
-export type CueId = FriendId | 'garden' | 'shape'
+export type CueId = FriendId | 'garden' | 'shape' | ShapeCueId
 export type CueResult = 'played' | 'suppressed' | 'unavailable'
 /** The spoken names; the garden and shape effects are the only other cues. */
 const isName = (id: CueId) => id !== 'garden' && id !== 'shape'
+export type { NameLanguage }
+/** The pictures that already have a Bangla spoken name, as public/audio/<id>-bn.mp3.
+ * Any other picture says its English name even when Bangla is chosen. */
+export const BANGLA_NAME_IDS: ReadonlySet<string> = new Set(Object.keys(BANGLA_NAMES))
+const clipUrl = (id: CueId, language: NameLanguage) =>
+  language === 'bn' && BANGLA_NAME_IDS.has(id) ? `/audio/${id}-bn.mp3` : `/audio/${id}.mp3`
 export type RhythmInstrument = 'marimba' | 'kalimba' | 'chimes'
-const CUES: CueId[] = [...FRIEND_IDS, 'garden', 'shape']
+const CUES: CueId[] = [...FRIEND_IDS, ...SHAPE_CUE_IDS, 'garden', 'shape']
 type NoteVoice = { oscillators: OscillatorNode[]; remaining: number; envelope: GainNode }
 const NOTE_TIMBRES: Record<
   RhythmInstrument,
@@ -41,11 +49,13 @@ export class PlayAudio {
   private context: AudioContext | null = null
   private gain: GainNode | null = null
   private source: AudioBufferSourceNode | null = null
-  private buffers = new Map<CueId, AudioBuffer>()
+  /** Decoded clips by file, so each language keeps its own and switching loses nothing. */
+  private buffers = new Map<string, AudioBuffer>()
   private noteVoices = new Set<NoteVoice>()
   private preparing: Promise<void> | null = null
   private muted = false
   private volume = 0.2
+  private language: NameLanguage = 'en'
   private enabled = false
   private lastStart = -Infinity
   private disposed = false
@@ -56,7 +66,7 @@ export class PlayAudio {
   private pending: ReturnType<typeof setTimeout> | null = null
   /** The latest cue asked for while its clip was still loading. */
   private wanted: CueId | null = null
-  private loading = new Map<CueId, Promise<void>>()
+  private loading = new Map<string, Promise<void>>()
 
   async unlockFromGesture(): Promise<boolean> {
     try {
@@ -81,24 +91,37 @@ export class PlayAudio {
   private async prepare() {
     const context = this.context
     if (!context) return
-    await Promise.allSettled(CUES.filter((id) => !this.buffers.has(id)).map((id) => this.load(id)))
+    await Promise.allSettled(
+      CUES.filter((id) => !this.buffers.has(clipUrl(id, this.language))).map((id) => this.load(id)),
+    )
   }
   /** One clip is fetched and decoded once, however many callers want it. */
   private load(id: CueId): Promise<void> {
-    const existing = this.loading.get(id)
+    const url = clipUrl(id, this.language)
+    const existing = this.loading.get(url)
     if (existing) return existing
     const context = this.context
     if (!context) return Promise.resolve()
     const task = (async () => {
-      const response = await fetch(`/audio/${id}.mp3`)
+      const response = await fetch(url)
       if (!response.ok) throw new Error('Audio unavailable')
       const buffer = await context.decodeAudioData(await response.arrayBuffer())
-      if (!this.disposed) this.buffers.set(id, buffer)
+      if (!this.disposed) this.buffers.set(url, buffer)
     })().finally(() => {
-      this.loading.delete(id)
+      this.loading.delete(url)
     })
-    this.loading.set(id, task)
+    this.loading.set(url, task)
     return task
+  }
+  /** Choose the language of the spoken names. Only the clips that differ are loaded;
+   * the Bangla ones first, since the others are already here. */
+  setLanguage(language: NameLanguage) {
+    if (language === this.language) return
+    this.language = language
+    if (this.context && !this.disposed)
+      void this.prepare().catch(() => {
+        // A clip that cannot load stays silent; play carries on.
+      })
   }
   setEnabled(enabled: boolean) {
     this.generation++
@@ -151,7 +174,7 @@ export class PlayAudio {
     return this.begin(id)
   }
   private begin(id: CueId): CueResult {
-    const buffer = this.buffers.get(id)
+    const buffer = this.buffers.get(clipUrl(id, this.language))
     if (!this.context || this.context.state !== 'running' || !this.gain) return 'unavailable'
     if (!buffer) {
       this.wantLoaded(id)
@@ -190,7 +213,7 @@ export class PlayAudio {
       .then(() => {
         if (this.wanted !== id || attempt !== this.generation || this.disposed) return
         this.wanted = null
-        if (this.buffers.has(id)) this.requestCue(id)
+        if (this.buffers.has(clipUrl(id, this.language))) this.requestCue(id)
       })
       .catch(() => {
         // A clip that cannot load stays silent; play carries on.

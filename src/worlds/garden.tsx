@@ -1,10 +1,10 @@
 import { Button } from '../components/ui/button'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePlay } from '../app/context'
 import { SceneSky } from '../components/scene-backdrop'
 import { WorldSurface } from '../components/world-surface'
 import { AnimalMeadow } from './animal-meadow'
-import type { Friend } from './animal-packs'
+import { localizePack, type Friend } from './animal-packs'
 import { AnimalSingle } from './animal-single'
 import { findGardenPack, type GardenPack } from './garden-packs'
 import { appendBounded, clampPoint, gridPoint, LIMITS, type Point } from '../domain/rules'
@@ -17,7 +17,9 @@ function keepPlantInScene(point: Point, width = 640, height = 400) {
 /** The Garden shows one picture, a small group together (the default), or plants. */
 export function Garden() {
   const { preferences } = usePlay()
-  const pack = findGardenPack(preferences.gardenPlace)
+  const language = preferences.nameLanguage
+  const found = findGardenPack(preferences.gardenPlace)
+  const pack = useMemo(() => localizePack(found, language), [found, language])
   // Keyed by place, so each visit starts from its first picture.
   if (preferences.gardenView === 'one')
     return <AnimalSingle key={pack.id} friends={pack.friends} garden />

@@ -25,6 +25,7 @@ function item(id: string): Friend {
   return {
     id: id as FriendId,
     name,
+    introduces: true,
     greeting: `This is ${/^[aeiou]/i.test(name) ? 'an' : 'a'} ${name.toLowerCase()}`,
     together: `Can you say ${name.toLowerCase()}?`,
   }

@@ -255,6 +255,26 @@ export function ParentPanel({ onClose }: { onClose: () => void }) {
                     </div>
                   </Field>
                   <SoundPreview muted={preferences.muted} volume={preferences.volume} />
+                  <Field
+                    id="name-language"
+                    label="Spoken names"
+                    description="Say and show the names in English or Bangla. You can also switch with the EN/BN button at the top of play."
+                  >
+                    <SegmentedControl
+                      id="name-language"
+                      label="Spoken names"
+                      labelledBy="name-language-label"
+                      describedBy="name-language-description"
+                      value={preferences.nameLanguage}
+                      options={[
+                        { value: 'en', label: 'English' },
+                        { value: 'bn', label: 'Bangla' },
+                      ]}
+                      onValueChange={(value) =>
+                        setPreferences({ nameLanguage: value === 'bn' ? 'bn' : 'en' })
+                      }
+                    />
+                  </Field>
                   {audioUnavailable && (
                     <Text variant="support" role="status">
                       Sound could not start. You can keep playing quietly; Resume Kid Mode will try

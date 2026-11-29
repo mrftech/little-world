@@ -331,27 +331,43 @@ export function MeadowBush() {
   )
 }
 
+/** The paths for each shape, in a 100 x 100 box. */
+const SHAPE_PATHS: Record<ShapeKind, string> = {
+  circle: 'M50 7a43 43 0 1 1 0 86 43 43 0 1 1 0-86Z',
+  square: 'M22 8h56q14 0 14 14v56q0 14-14 14H22Q8 92 8 78V22Q8 8 22 8Z',
+  triangle: 'M43 10q7-12 14 0l39 70q7 12-8 12H12Q-3 92 4 80Z',
+  star: 'm50 7 11 29 31 2-24 20 8 31-26-18-26 18 8-31L8 38l31-2Z',
+  heart:
+    'M50 90C20 66 6 48 6 30 6 16 17 7 29 7c9 0 17 5 21 13 4-8 12-13 21-13 12 0 23 9 23 23 0 18-14 36-44 60Z',
+  oval: 'M50 20c26 0 44 13 44 30S76 80 50 80 6 67 6 50 24 20 50 20Z',
+  diamond: 'M44 9q6-5 12 0l36 35q5 6 0 12L56 91q-6 5-12 0L8 56q-5-6 0-12Z',
+  rectangle: 'M20 24h60q14 0 14 14v24q0 14-14 14H20Q6 76 6 62V38q0-14 14-14Z',
+}
+
 export function ShapeArtwork({
   kind = 'circle',
   color = '#d8886e',
   face = false,
+  ghost = false,
 }: {
   kind?: ShapeKind
   color?: string
   face?: boolean
+  /** A dashed outline with no fill, for a place a shape can go. */
+  ghost?: boolean
 }) {
   return (
     <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
-      {kind === 'circle' ? (
-        <circle cx="50" cy="50" r="43" fill={color} />
-      ) : kind === 'square' ? (
-        <rect x="8" y="8" width="84" height="84" rx="14" fill={color} />
-      ) : kind === 'triangle' ? (
-        <path d="M43 10q7-12 14 0l39 70q7 12-8 12H12Q-3 92 4 80Z" fill={color} />
-      ) : (
-        <path d="m50 7 11 29 31 2-24 20 8 31-26-18-26 18 8-31L8 38l31-2Z" fill={color} />
-      )}
-      {face && <Face x={50} y={kind === 'triangle' ? 61 : 48} gap={13} />}
+      <path
+        d={SHAPE_PATHS[kind]}
+        fill={ghost ? 'none' : color}
+        stroke={ghost ? color : 'none'}
+        strokeWidth={ghost ? 3.5 : 0}
+        strokeDasharray={ghost ? '7 6' : undefined}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {face && !ghost && <Face x={50} y={kind === 'triangle' ? 61 : 48} gap={13} />}
     </svg>
   )
 }

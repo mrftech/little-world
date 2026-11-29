@@ -87,3 +87,28 @@ describe('local preferences boundary', () => {
     expect(resetPreferences()).toBe(false)
   })
 })
+
+describe('name language preference', () => {
+  it('defaults to English and keeps only a valid Bangla choice', () => {
+    expect(DEFAULTS.nameLanguage).toBe('en')
+    expect(validatePreferences({ schemaVersion: 1, nameLanguage: 'bn' }).nameLanguage).toBe('bn')
+    expect(validatePreferences({ schemaVersion: 1, nameLanguage: 'fr' }).nameLanguage).toBe('en')
+  })
+})
+
+describe('shape playground preferences', () => {
+  it('defaults to free play with shapes and keeps only valid choices', () => {
+    expect(DEFAULTS.shapeMode).toBe('play')
+    expect(DEFAULTS.shapePlace).toBe('shapes')
+    const value = validatePreferences({
+      schemaVersion: 1,
+      shapeMode: 'match',
+      shapePlace: 'colours',
+    })
+    expect(value.shapeMode).toBe('match')
+    expect(value.shapePlace).toBe('colours')
+    const bad = validatePreferences({ schemaVersion: 1, shapeMode: 'nope', shapePlace: 7 })
+    expect(bad.shapeMode).toBe('play')
+    expect(bad.shapePlace).toBe('shapes')
+  })
+})

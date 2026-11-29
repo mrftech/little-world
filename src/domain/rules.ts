@@ -1,11 +1,19 @@
-export type ShapeKind = 'circle' | 'square' | 'triangle' | 'star'
+export type ShapeKind =
+  | 'circle'
+  | 'square'
+  | 'triangle'
+  | 'star'
+  | 'heart'
+  | 'oval'
+  | 'diamond'
+  | 'rectangle'
 export type Point = { x: number; y: number }
 export const LIMITS = {
   burst: 3,
   actionsPerSecond: 6,
   pointers: 5,
   plants: 24,
-  shapes: 12,
+  shapes: 16,
   effects: 12,
   audioGapMs: 300,
 } as const

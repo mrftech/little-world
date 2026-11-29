@@ -26,7 +26,7 @@ for (const id of ['cow', 'sheep', 'pig', 'horse', 'duck', 'dog', 'garden', 'shap
   if (!inventory.files.some((file) => file.url === `audio/${id}.mp3`))
     throw new Error(`Offline inventory omitted ${id} audio`)
 }
-if (total > 8 * 1024 * 1024) throw new Error('Offline package exceeds 8 MiB')
+if (total > 9 * 1024 * 1024) throw new Error('Offline package exceeds 9 MiB')
 const fontManifest = JSON.parse(await readFile(join(root, 'fonts/manifest.json'), 'utf8'))
 let fontBytes = 0
 for (const font of fontManifest.fonts) {

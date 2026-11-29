@@ -14,6 +14,7 @@ import { usePlay } from './app/context'
 import { GardenArtwork, WorldArtwork } from './components/artwork'
 
 import { Button } from './components/ui/button'
+import { ControlLabel } from './components/ui/control-label'
 import { Text, Heading } from './components/ui/typography'
 
 import { isWorldId, WORLDS } from './domain/rules'
@@ -208,6 +209,27 @@ export function SoundButton() {
       onClick={() => setPreferences({ muted: !preferences.muted })}
     >
       {preferences.muted ? <VolumeX size={21} /> : <Volume2 size={21} />}
+    </Button>
+  )
+}
+
+/** Switch the spoken names between English and Bangla from the play toolbar. */
+export function LanguageButton() {
+  const { preferences, setPreferences } = usePlay()
+  const bangla = preferences.nameLanguage === 'bn'
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="language-button"
+      aria-label={
+        bangla
+          ? 'Spoken names: Bangla. Switch to English'
+          : 'Spoken names: English. Switch to Bangla'
+      }
+      onClick={() => setPreferences({ nameLanguage: bangla ? 'en' : 'bn' })}
+    >
+      <ControlLabel>{bangla ? 'BN' : 'EN'}</ControlLabel>
     </Button>
   )
 }
