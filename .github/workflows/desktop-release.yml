@@ -81,9 +81,9 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          pnpm run desktop:package -- -Version $env:RELEASE_TAG
+          pnpm run desktop:package -Version $env:RELEASE_TAG
           if ($LASTEXITCODE -ne 0) { throw 'Release packaging failed.' }
-          pnpm run desktop:installer -- -Version $env:RELEASE_TAG
+          pnpm run desktop:installer -Version $env:RELEASE_TAG
           if ($LASTEXITCODE -ne 0) { throw 'Windows installer build failed.' }
 
       - name: Create or refresh a draft release
@@ -109,7 +109,7 @@ jobs:
             if (-not $release.isDraft) { throw 'Refusing to replace assets on a published release.' }
             gh release upload $env:RELEASE_TAG $setup $setupHash $zip $hash $setupReadme $readme --clobber
           } else {
-            gh release create $env:RELEASE_TAG $setup $setupHash $zip $hash $setupReadme $readme --draft `
+            gh release create $env:RELEASE_TAG $setup $setupHash $zip $hash $setupReadme $readme --draft --prerelease `
               --title "LittleWorld Windows $env:RELEASE_TAG" `
               --notes-file desktop/RELEASE-NOTES.md
           }

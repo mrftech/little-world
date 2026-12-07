@@ -4,8 +4,8 @@
 
 ## Prepared release path
 
-- `pnpm run desktop:package -- -Version desktop-v0.1.0-preview` stages the complete self-contained .NET app and `wwwroot` and creates an x64 portable ZIP with a SHA-256 checksum.
-- `pnpm run desktop:installer -- -Version desktop-v0.1.0-preview` creates a per-user Setup.exe with a Start menu shortcut, optional desktop shortcut, uninstall registration, and its own SHA-256 checksum. It requires Inno Setup 6.
+- `pnpm run desktop:package -Version desktop-v0.1.0-preview` stages the complete self-contained .NET app and `wwwroot` and creates an x64 portable ZIP with a SHA-256 checksum.
+- `pnpm run desktop:installer -Version desktop-v0.1.0-preview` creates a per-user Setup.exe with a Start menu shortcut, optional desktop shortcut, uninstall registration, and its own SHA-256 checksum. It requires Inno Setup 6.
 - Pushing a preview tag such as `desktop-v0.1.0-preview` starts GitHub Actions, installs the pinned pnpm and .NET SDK, runs web/native release checks, produces the installer and ZIP, then creates or refreshes a **draft GitHub Release**. It refuses to overwrite a published release.
 - The Parent settings page links web users to the GitHub Releases page. The download instructions and limitations ship beside the app.
 - The app writes startup diagnostics under `%LOCALAPPDATA%\LittleWorld\Windows`, not beside its executable, so the per-user install can run without writing to its installation directory.
