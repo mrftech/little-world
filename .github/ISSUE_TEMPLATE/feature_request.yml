@@ -1,0 +1,10 @@
+name: Idea
+description: Suggest something new
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help a child or caregiver?
+    validations:
+      required: true

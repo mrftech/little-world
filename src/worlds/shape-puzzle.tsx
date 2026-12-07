@@ -100,9 +100,9 @@ const PICTURES: Puzzle[] = [
     slots: [
       { id: 0, kind: 'square', colorId: 'yellow', x: 50, y: 68, size: 44 },
       { id: 1, kind: 'triangle', colorId: 'red', x: 50, y: 34, size: 54 },
-      { id: 2, kind: 'rectangle', colorId: 'brown', x: 50, y: 78, size: 22, rotate: 90 },
-      { id: 3, kind: 'circle', colorId: 'blue', x: 34, y: 70, size: 11 },
-      { id: 4, kind: 'circle', colorId: 'blue', x: 66, y: 70, size: 11 },
+      { id: 2, kind: 'rectangle', colorId: 'brown', x: 50, y: 77, size: 22, rotate: 90 },
+      { id: 3, kind: 'circle', colorId: 'blue', x: 40, y: 65, size: 11 },
+      { id: 4, kind: 'circle', colorId: 'blue', x: 60, y: 65, size: 11 },
     ],
   },
   {

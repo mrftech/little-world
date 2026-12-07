@@ -1,6 +1,12 @@
 {
   "name": "littleworld",
   "version": "0.1.0",
+  "description": "A calm, offline playground for children aged about 2 to 5, in English and Bangla.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrftech/little-world.git"
+  },
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.6.0",

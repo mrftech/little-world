@@ -13,7 +13,7 @@
 | Reading fonts                                                                                           | Andika 7.000, SIL Global, OFL 1.1; Latin web subsets renamed **LittleWorld Reading** to respect Reserved Font Names                                                     | Regular 400 and Bold 700, bundled WOFF2; original glyph design with default Latin layout features/hinting | Original copyright and OFL retained in `public/fonts/Andika-OFL.txt`; modifications in FONTLOG; browser loading and pinned hashes checked |
 | Heading font                                                                                            | Nunito authors, OFL 1.1; source commit `8c6a9bb9732545b9ed53f29ec5e1ab0ff53c4e6f`                                                                                       | Bundled Latin variable WOFF2, weights 700–800                                                             | Copyright and OFL retained in `public/fonts/Nunito-OFL.txt`; browser loading and pinned hashes checked                                    |
 
-No competitor screenshots, image-proxy URLs, downloaded stock media, or cloud-generated media are included. There are no runtime content services.
+No competitor screenshots, image-proxy URLs or downloaded stock media are included. The pictures and the Bangla voices were generated with cloud services, as recorded below. There are no runtime content services.
 
 Font source URLs, source SHA-256 values, output hashes, Unicode ranges, and byte sizes are in `public/fonts/manifest.json`. The three WOFF2 files total 148.8 KiB. All font files and notices are in the offline inventory. `pnpm run fonts:build` explicitly regenerates them using pinned author sources and HarfBuzz; regular builds use the committed files. The subset preserves default Latin kerning, composition, localization, marks, and standard/contextual ligatures; optional stylistic alternates and small caps are omitted. These are English/Latin MVP assets, not universal-script fonts. No author endorsement of the derivatives is implied.
 
@@ -37,3 +37,10 @@ Kokoro notes for the licence record: the weights are Apache 2.0 and the model ca
 | Animal sounds (planned, not in the app)                                                                                                                                                                                                         | Candidates were noted in `scripts/animal-audio-sources.json` (Wikimedia Commons and others); nothing is downloaded or used                                                                                             | Per recording                                                                               | Removed from the app and planned for later; `scripts/build-animal-audio.py` is not in use                                                                                                                                                                                                                                                                                                                     |
 
 The cartoon animal faces in `src/components/artwork.tsx` remain only for the welcome and chooser previews and the Shapes visitor. Animal sounds were removed from the app; each animal says only its name.
+
+## Bangla voices and Shape Playground clips (28 to 30 November 2026)
+
+| Asset | Source | Licence / terms | Status |
+| --- | --- | --- | --- |
+| `<id>-bn.mp3` (200 clips: 173 picture names, 27 shape, colour, number and praise words) | Google Cloud Text-to-Speech, voice `bn-IN-Wavenet-A`, rate 0.95, trimmed and loudness-levelled; names listed in `src/domain/bangla.ts` | Google Cloud terms of service | In use. Wording and pronunciation await review by a Bangla speaker |
+| `shape-*.mp3`, `color-*.mp3`, `num-*.mp3`, `praise.mp3` (27 English clips) | Kokoro 82M, voice `af_bella` | Apache 2.0 weights | In use; listening review pending |

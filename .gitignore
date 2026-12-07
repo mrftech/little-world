@@ -10,3 +10,7 @@ playwright-report/
 artifacts/
 **/bin/
 **/obj/
+.claude/
+google-credentials*.json
+*.pfx
+*.pem
