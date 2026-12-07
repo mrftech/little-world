@@ -26,14 +26,8 @@ const child = spawn(exe, ['--diagnostics'], {
   stdio: 'ignore',
   env: {
     ...process.env,
-    // Match Playwright's foreground-rendering behavior for the automated
-    // WebView2 window, even when another desktop window overlaps it.
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: [
-      `--remote-debugging-port=${port}`,
-      '--disable-background-timer-throttling',
-      '--disable-backgrounding-occluded-windows',
-      '--disable-renderer-backgrounding',
-    ].join(' '),
+    // Read by the host only together with --diagnostics.
+    LITTLEWORLD_SMOKE_DEBUG_PORT: String(port),
     WEBVIEW2_USER_DATA_FOLDER: profile,
   },
 })

@@ -50,7 +50,7 @@ internal sealed class MainWindow : Form
                     bundled.Add("/" + asset.GetProperty("url").GetString(), path);
                 }
             var profile = Path.Combine(AppDataPaths.Root, "WindowsPrototype");
-            var environment = await CoreWebView2Environment.CreateAsync(null, profile);
+            var environment = await CoreWebView2Environment.CreateAsync(null, profile, SmokeTestOptions());
             await view.EnsureCoreWebView2Async(environment);
             var core = view.CoreWebView2;
             core.Settings.AreDefaultContextMenusEnabled = false;
@@ -113,6 +113,14 @@ internal sealed class MainWindow : Form
             Controls.Add(message);
         }
     }
+
+    // The native smoke test drives the page over a loopback debugging port. Elevated hosts
+    // (GitHub's Windows runners) ignore WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS, so pass it
+    // through the API, and only when launched with --diagnostics and an explicit port.
+    private CoreWebView2EnvironmentOptions? SmokeTestOptions() =>
+        diagnostics && ushort.TryParse(Environment.GetEnvironmentVariable("LITTLEWORLD_SMOKE_DEBUG_PORT"), out var port)
+            ? new CoreWebView2EnvironmentOptions($"--remote-debugging-port={port} --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding")
+            : null;
 
     private static string ContentType(string path) => Path.GetExtension(path) switch
     {
