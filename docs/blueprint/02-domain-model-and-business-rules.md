@@ -38,7 +38,7 @@ Storage key: `littleworld.preferences.v1`. Store a JSON object no larger than 2 
 type PreferencesV1 = {
   schemaVersion: 1
   muted: boolean // default false
-  volume: number // finite 0..0.5, default 0.2
+  volume: number // finite 0..0.5, default 0.5 (full)
   reducedMotion: boolean // default false, may only add reduction
   reminderMinutes: 0 | 10 | 15 | 20 // default 0 (off)
   animalView: 'one' | 'meadow' // default 'one'; unknown values fall back to 'one'

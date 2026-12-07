@@ -30,7 +30,7 @@ export const PREFERENCE_KEY = 'littleworld.preferences.v1'
 export const DEFAULTS: Preferences = {
   schemaVersion: 1,
   muted: false,
-  volume: 0.2,
+  volume: 0.5,
   reducedMotion: false,
   largeTargets: false,
   reminderMinutes: 0,

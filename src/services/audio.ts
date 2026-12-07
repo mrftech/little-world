@@ -54,7 +54,7 @@ export class PlayAudio {
   private noteVoices = new Set<NoteVoice>()
   private preparing: Promise<void> | null = null
   private muted = false
-  private volume = 0.2
+  private volume = 0.5
   private language: NameLanguage = 'en'
   private enabled = false
   private lastStart = -Infinity
