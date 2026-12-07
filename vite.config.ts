@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const buildId = process.env.LITTLEWORLD_BUILD_ID ?? Date.now().toString(36)
+const appVersion = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version
 
 function offlineInventory(): Plugin {
   return {
@@ -46,7 +47,11 @@ function offlineInventory(): Plugin {
 }
 
 export default defineConfig({
-  define: { __BUILD_ID__: JSON.stringify(buildId) },
+  define: {
+    __BUILD_ID__: JSON.stringify(buildId),
+    __APP_VERSION__: JSON.stringify(appVersion),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   plugins: [
     react(),
     tailwindcss(),

@@ -874,6 +874,34 @@ test('Update now on welcome applies a waiting version without reloading another 
   }
 })
 
+test('Parents shows the version and can apply a waiting update', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Same-engine update lifecycle is covered once')
+  const host = await createProductionHost()
+  try {
+    await page.goto(host.url)
+    await expect(page.getByText('Ready for offline play', { exact: true })).toBeVisible()
+    // Leave the update to a button rather than the welcome screen's automatic attempt.
+    await page.evaluate(() =>
+      sessionStorage.setItem('littleworld.autoUpdateAt', String(Date.now())),
+    )
+    const dialog = await openParents(page)
+    await expect(dialog.getByText(/^Version \d+\.\d+\.\d+, built /)).toBeVisible()
+    await expect(dialog.getByRole('button', { name: 'Update now' })).toHaveCount(0)
+    host.nextVersion()
+    await page.evaluate(async () => {
+      await (await navigator.serviceWorker.getRegistration())?.update()
+    })
+    await page.locator('body').evaluate((element) => {
+      element.dataset.instance = 'replace-on-update'
+    })
+    await dialog.getByRole('button', { name: 'Update now' }).click()
+    await expect(page.locator('body')).not.toHaveAttribute('data-instance')
+    await expect.poll(() => activeWorkerVersion(page)).toBe('B')
+  } finally {
+    await host.close()
+  }
+})
+
 test('an idle welcome window updates itself; a window in play follows only after play ends', async ({
   page,
   context,

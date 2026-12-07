@@ -4,7 +4,12 @@ import { useNavigate } from 'react-router'
 import { usePlay } from '../app/context'
 import { closeDesktop, isDesktopHost } from '../services/desktop'
 import { requestPlayFullscreen } from '../services/fullscreen'
-import { getOfflineSnapshot, retryOffline, subscribeOffline } from '../services/offline'
+import {
+  applyOfflineUpdate,
+  getOfflineSnapshot,
+  retryOffline,
+  subscribeOffline,
+} from '../services/offline'
 import { CaregiverGuide } from './caregiver-guide'
 import { KeyboardStatus } from './keyboard-status'
 import { ModeControl } from './mode-control'
@@ -92,8 +97,20 @@ function ScreenMode() {
   )
 }
 
+/** Which build this device is running, so a grown-up can tell whether it is current. */
+const VERSION_LABEL = `Version ${__APP_VERSION__}, built ${new Date(
+  `${__BUILD_DATE__}T00:00:00`,
+).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+})} (${__BUILD_ID__})`
+
 function OfflineReadiness() {
-  const { state, updateReady } = useSyncExternalStore(subscribeOffline, getOfflineSnapshot)
+  const { state, updateReady, updating } = useSyncExternalStore(
+    subscribeOffline,
+    getOfflineSnapshot,
+  )
   const native = isDesktopHost()
   return (
     <div className="offline-setting">
@@ -114,11 +131,18 @@ function OfflineReadiness() {
         </Text>
         {updateReady && (
           <Text variant="support">
-            An update is ready. It applies on the welcome screen once play has ended; play will not
-            reload by itself.
+            A new version is ready. Update now to reload (this ends the current play), or leave it:
+            it applies on the welcome screen once play has ended.
           </Text>
         )}
+        <Text variant="support">{VERSION_LABEL}</Text>
       </div>
+      {updateReady && (
+        <Button variant="soft" disabled={updating} onClick={applyOfflineUpdate}>
+          <RefreshCw size={17} aria-hidden="true" />
+          {updating ? 'Updating…' : 'Update now'}
+        </Button>
+      )}
       {state === 'failed' && (
         <Button
           variant="outline"
