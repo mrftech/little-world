@@ -47,15 +47,17 @@ export function Button({
       )}
       {...props}
     >
-      {content.map((child, index) =>
-        typeof child === 'string' ? (
-          <ControlLabel className="button-label" key={index}>
-            {child}
-          </ControlLabel>
-        ) : (
-          child
-        ),
-      )}
+      {asChild
+        ? children
+        : content.map((child, index) =>
+            typeof child === 'string' ? (
+              <ControlLabel className="button-label" key={index}>
+                {child}
+              </ControlLabel>
+            ) : (
+              child
+            ),
+          )}
     </Component>
   )
 }

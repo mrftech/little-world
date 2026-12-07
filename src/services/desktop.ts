@@ -206,3 +206,8 @@ export function closeDesktop() {
   setDesktopPlaying(false)
   send({ type: 'close' })
 }
+
+export const RELEASES_URL = 'https://github.com/mrftech/little-world/releases'
+export const WINDOWS_INSTALLER_URL = `${RELEASES_URL}/latest/download/LittleWorld-Setup.exe`
+/** A Windows browser, where the installer is of use. */
+export const onWindowsBrowser = () => !isDesktopHost() && navigator.userAgent.includes('Windows')

@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import {
   ArrowRight,
+  Download,
   Heart,
   Leaf,
   RefreshCw,
@@ -15,6 +16,7 @@ import { GardenArtwork, WorldArtwork } from './components/artwork'
 
 import { Button } from './components/ui/button'
 import { ControlLabel } from './components/ui/control-label'
+import { Link } from './components/ui/link'
 import { Text, Heading } from './components/ui/typography'
 
 import { isWorldId, WORLDS } from './domain/rules'
@@ -24,6 +26,7 @@ import {
   setAutoUpdateAllowed,
   subscribeOffline,
 } from './services/offline'
+import { onWindowsBrowser, WINDOWS_INSTALLER_URL } from './services/desktop'
 
 import { OfflineBadge } from './components/offline-badge'
 import { WindDown } from './components/wind-down'
@@ -122,7 +125,16 @@ export function Welcome() {
       </div>
       <footer className="site-footer">
         <Text>Wonder comes naturally. We just make a little room for it.</Text>
-        <OfflineBadge />
+        <div className="footer-actions">
+          {onWindowsBrowser() && (
+            <Button asChild variant="outline">
+              <Link href={WINDOWS_INSTALLER_URL}>
+                <Download size={17} aria-hidden="true" /> Download for Windows
+              </Link>
+            </Button>
+          )}
+          <OfflineBadge />
+        </div>
       </footer>
       <Text variant="support" className="safety-note">
         Stay nearby. LittleWorld does not lock your device. Find device-safety help in Parents.

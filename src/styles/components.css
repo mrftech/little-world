@@ -354,6 +354,12 @@
 .settings-section .setting-row {
   padding-block: 18px;
 }
+.footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
 .settings-section .setting-row p {
   max-width: 30rem;
 }

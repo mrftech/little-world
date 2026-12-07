@@ -10,6 +10,8 @@ No ads, no accounts, no tracking, no scores.
 [![Quality](https://github.com/mrftech/little-world/actions/workflows/ci.yml/badge.svg)](https://github.com/mrftech/little-world/actions/workflows/ci.yml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
 
+[![Download for Windows](https://img.shields.io/badge/Download_for_Windows-preview-355c43?style=for-the-badge)](https://github.com/mrftech/little-world/releases/latest/download/LittleWorld-Setup.exe)
+
 ![The LittleWorld welcome screen](docs/screenshots/welcome.jpg)
 
 </div>
@@ -49,6 +51,8 @@ pnpm run dev
 To try offline behaviour, run `pnpm run build` and then `pnpm run preview`.
 
 An optional Windows app wraps the same build and adds a keyboard guard for young typists.
+[Download the latest installer](https://github.com/mrftech/little-world/releases/latest/download/LittleWorld-Setup.exe)
+(64-bit Windows, unsigned preview, does not update itself).
 See [desktop/README.md](desktop/README.md).
 
 ## Check your changes

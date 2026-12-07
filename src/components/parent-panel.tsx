@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { ArrowUpRight, Maximize, Minimize, RefreshCw, Volume2 } from 'lucide-react'
+import { ArrowUpRight, Download, Maximize, Minimize, RefreshCw, Volume2 } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { usePlay } from '../app/context'
-import { closeDesktop, isDesktopHost } from '../services/desktop'
+import {
+  closeDesktop,
+  isDesktopHost,
+  onWindowsBrowser,
+  RELEASES_URL,
+  WINDOWS_INSTALLER_URL,
+} from '../services/desktop'
 import { requestPlayFullscreen } from '../services/fullscreen'
 import {
   applyOfflineUpdate,
@@ -155,6 +161,28 @@ function OfflineReadiness() {
         </Button>
       )}
     </div>
+  )
+}
+
+/** Offers the installer itself on Windows; elsewhere an .exe is no use, so only the page. */
+function WindowsApp() {
+  const windows = onWindowsBrowser()
+  return (
+    <SettingsSection title="Windows app">
+      <Text variant="support">
+        {windows
+          ? 'Adds a stronger keyboard guard. This is an unsigned preview, so Windows may warn you before it installs. It does not update itself.'
+          : 'LittleWorld also has an app for Windows computers.'}
+      </Text>
+      {windows && (
+        <Link className="desktop-download-link" href={WINDOWS_INSTALLER_URL}>
+          Download for Windows <Download size={17} aria-hidden="true" />
+        </Link>
+      )}
+      <Link className="desktop-download-link" href={RELEASES_URL} target="_blank" rel="noreferrer">
+        Versions and install steps <ArrowUpRight size={17} aria-hidden="true" />
+      </Link>
+    </SettingsSection>
   )
 }
 
@@ -445,22 +473,7 @@ export function ParentPanel({ onClose }: { onClose: () => void }) {
                     {feedback}
                   </Text>
                 </SettingsSection>
-                {!native && (
-                  <SettingsSection title="Windows app">
-                    <Text variant="support">
-                      Check the release page for a Windows download, version notes and installation
-                      steps.
-                    </Text>
-                    <Link
-                      className="desktop-download-link"
-                      href="https://github.com/mrftech/little-world/releases"
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Windows downloads <ArrowUpRight size={17} aria-hidden="true" />
-                    </Link>
-                  </SettingsSection>
-                )}
+                {!native && <WindowsApp />}
               </>
             ),
           },

@@ -96,20 +96,23 @@ jobs:
           $hash = "$zip.sha256"
           $setup = "artifacts/release/LittleWorld-Setup-$env:RELEASE_TAG-win-x64.exe"
           $setupHash = "$setup.sha256"
+          # Same installer under a fixed name, so releases/latest/download/ always finds it.
+          $latest = 'artifacts/release/LittleWorld-Setup.exe'
           $readme = 'desktop/INSTALL-README.txt'
           $setupReadme = 'desktop/SETUP-README.txt'
           if (-not (Test-Path $zip) -or -not (Test-Path $hash) -or
               -not (Test-Path $setup) -or -not (Test-Path $setupHash)) {
             throw 'Release installer, ZIP, or checksum is missing.'
           }
+          Copy-Item $setup $latest -Force
           gh release view $env:RELEASE_TAG --json isDraft 2>$null | Out-Null
           $viewExit = $LASTEXITCODE
           if ($viewExit -eq 0) {
             $release = gh release view $env:RELEASE_TAG --json isDraft | ConvertFrom-Json
             if (-not $release.isDraft) { throw 'Refusing to replace assets on a published release.' }
-            gh release upload $env:RELEASE_TAG $setup $setupHash $zip $hash $setupReadme $readme --clobber
+            gh release upload $env:RELEASE_TAG $latest $setup $setupHash $zip $hash $setupReadme $readme --clobber
           } else {
-            gh release create $env:RELEASE_TAG $setup $setupHash $zip $hash $setupReadme $readme --draft --prerelease `
+            gh release create $env:RELEASE_TAG $latest $setup $setupHash $zip $hash $setupReadme $readme --draft `
               --title "LittleWorld Windows $env:RELEASE_TAG" `
               --notes-file desktop/RELEASE-NOTES.md
           }

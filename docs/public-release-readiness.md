@@ -18,7 +18,7 @@
 4. Decide the public distribution terms, publisher/support contact, privacy wording for the actual hosting provider/log retention, and the release channel. Code is MIT; artwork, audio and name are reserved (`LICENSE-ASSETS.md`). No publisher certificate is configured.
 5. Decide whether the first public download may be an unsigned Setup installer and portable preview. Windows may display publisher/reputation warnings. For a trusted publisher experience, obtain and configure a signing path; no signing certificate is stored in this repository.
 6. Complete the remaining web/PWA physical-device and production-host checks in [implementation status](implementation-status.md), including Android and iOS/iPadOS install, audio, touch, offline, and a real deploy/rollback drill.
-7. Review the draft release assets, checksum, notes, version, and download link. Publishing the draft remains a separate manual action.
+7. Review the draft release assets, checksum, notes, version, and download link. Publishing the draft remains a separate manual action. Publish it as the latest release, not as a pre-release, or the README download link keeps serving the previous one.
 
 ## Build a review draft
 
