@@ -14,6 +14,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 UninstallDisplayIcon={app}\LittleWorld.exe
+SetupIconFile=..\LittleWorld.Windows\app.ico
 WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no

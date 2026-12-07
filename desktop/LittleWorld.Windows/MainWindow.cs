@@ -21,6 +21,8 @@ internal sealed class MainWindow : Form
     {
         diagnostics = recordDiagnostics;
         Text = "LittleWorld — Windows preview";
+        // The taskbar and Alt+Tab use the window's icon, not the exe's, so take it from the exe.
+        if (Environment.ProcessPath is { } exe) Icon = Icon.ExtractAssociatedIcon(exe);
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         Bounds = Screen.PrimaryScreen?.Bounds ?? new Rectangle(0, 0, 1280, 800);
