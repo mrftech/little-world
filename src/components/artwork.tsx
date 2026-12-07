@@ -1,12 +1,31 @@
 import type { AnimalId, ShapeKind } from '../domain/rules'
 
+/** The app icon: keep in step with public/icon.svg. */
 export function BrandMark() {
   return (
-    <svg width="36" height="38" viewBox="0 0 36 38" fill="none" aria-hidden="true">
-      <path d="M18 33V18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-      <path d="M18 23C5 25 2 12 4 7c12-1 17 6 14 16Z" fill="#7a9e69" />
-      <path d="M18 18C17 7 25 2 33 3c1 11-4 17-15 15Z" fill="currentColor" />
-      <path d="m7 11 10 11M28 7l-9 10" stroke="#f8f7ef" strokeWidth="1.3" strokeLinecap="round" />
+    <svg width="38" height="38" viewBox="0 0 192 192" aria-hidden="true">
+      <rect width="192" height="192" rx="42" fill="#bfdde4" />
+      <circle cx="58" cy="62" r="23" fill="#b9733f" />
+      <circle cx="134" cy="62" r="23" fill="#b9733f" />
+      <circle cx="58" cy="62" r="11" fill="#f2c9a0" />
+      <circle cx="134" cy="62" r="11" fill="#f2c9a0" />
+      <circle cx="96" cy="102" r="52" fill="#d9945a" />
+      <ellipse cx="96" cy="119" rx="28" ry="21" fill="#fbefd9" />
+      <circle cx="76" cy="95" r="7" fill="#33291f" />
+      <circle cx="116" cy="95" r="7" fill="#33291f" />
+      <circle cx="78.5" cy="92.5" r="2.5" fill="#fff" />
+      <circle cx="118.5" cy="92.5" r="2.5" fill="#fff" />
+      <ellipse cx="96" cy="110" rx="10" ry="7" fill="#33291f" />
+      <path
+        d="M85 125q11 9 22 0"
+        fill="none"
+        stroke="#33291f"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path d="M0 150Q96 122 192 150c0 23-19 42-42 42H42C19 192 0 173 0 150Z" fill="#5f8a63" />
+      <ellipse cx="58" cy="142" rx="17" ry="13" fill="#d9945a" />
+      <ellipse cx="134" cy="142" rx="17" ry="13" fill="#d9945a" />
     </svg>
   )
 }
