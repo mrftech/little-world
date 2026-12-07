@@ -351,6 +351,24 @@ p {
   border-radius: 17px;
   overflow: hidden;
   padding: 10px 14px 10px 0;
+  gap: 14px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.world-preview-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 20px #354b3212;
+}
+.preview-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.preview-play:focus-visible {
+  outline-offset: -4px;
 }
 .card-green {
   background: #edf0e3;
@@ -520,10 +538,6 @@ p {
 }
 .offline-failed {
   color: #93724b;
-}
-.safety-note {
-  margin: 16px 6px 0;
-  color: #929381;
 }
 .update-notice {
   padding: 12px;
@@ -1576,9 +1590,6 @@ p {
     padding: 17px 0 0;
     gap: 14px;
   }
-  .safety-note {
-    margin-left: 0;
-  }
   .chooser-page {
     padding: 28px 22px 30px;
   }
@@ -1923,7 +1934,6 @@ p {
 .card-number,
 .reassurance-strip > span,
 .site-footer > p,
-.safety-note,
 .offline-badge,
 .chooser-card p,
 .chooser-heading > p,

@@ -33,7 +33,7 @@ import { WindDown } from './components/wind-down'
 import { KidModeAction } from './components/kid-mode-action'
 
 export function Welcome() {
-  const { ending, endingPrompt, started, enteringKids } = usePlay()
+  const { start, ending, endingPrompt, started, enteringKids } = usePlay()
   const navigate = useNavigate()
   const location = useLocation()
   const { updateReady, updating } = useSyncExternalStore(subscribeOffline, getOfflineSnapshot)
@@ -105,6 +105,18 @@ export function Welcome() {
                 </Heading>
                 <Text>{world.subtitle}</Text>
               </div>
+              {/* Covers the card, so the heading keeps its place in the page outline. */}
+              <Button
+                variant="plain"
+                className="preview-play"
+                aria-label={`Play ${world.title}`}
+                disabled={enteringKids}
+                onClick={() => {
+                  void start().then((entered) => {
+                    if (entered) navigate(`/play/${world.id}`)
+                  })
+                }}
+              />
             </article>
           ))}
         </div>
@@ -136,9 +148,6 @@ export function Welcome() {
           <OfflineBadge />
         </div>
       </footer>
-      <Text variant="support" className="safety-note">
-        Stay nearby. LittleWorld does not lock your device. Find device-safety help in Parents.
-      </Text>
       {updateReady && (
         <div className="update-notice" role="status">
           <Text variant="support">
