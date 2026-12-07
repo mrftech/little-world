@@ -1,14 +1,22 @@
+# One grouped pull request a month per ecosystem. Major versions of libraries are
+# upgraded by hand, when there is a reason to; security updates still arrive on their own.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
-      minor-and-patch:
-        update-types: [minor, patch]
+      libraries:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
