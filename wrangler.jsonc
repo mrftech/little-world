@@ -2,5 +2,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "littleworld",
   "compatibility_date": "2026-11-01",
+  // The public address. Keep workers_dev on, or adding a route switches the old address off
+  // and strands apps already installed from it.
+  "routes": [{ "pattern": "little-world.oopslab.xyz", "custom_domain": true }],
+  "workers_dev": true,
   "assets": { "not_found_handling": "single-page-application" }
 }
