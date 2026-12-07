@@ -68,7 +68,7 @@ internal sealed class MainWindow : Form
                 if (!BridgeProtocol.IsAppUri(args.Request.Uri))
                 { args.Response = core.Environment.CreateWebResourceResponse(null, 403, "Blocked", ""); return; }
                 var path = new Uri(args.Request.Uri).AbsolutePath;
-                if (args.ResourceContext == CoreWebView2WebResourceContext.Document && BridgeProtocol.Routes.Contains(path))
+                if (args.ResourceContext == CoreWebView2WebResourceContext.Document && BridgeProtocol.IsRoute(path))
                     args.Response = core.Environment.CreateWebResourceResponse(File.OpenRead(Path.Combine(assets, "index.html")), 200, "OK",
                         "Content-Type: text/html; charset=utf-8\r\nContent-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n");
                 else if (bundled.TryGetValue(path, out var file))
@@ -78,7 +78,7 @@ internal sealed class MainWindow : Form
             core.NavigationStarting += (_, args) =>
             {
                 Suspend("navigation"); connected = false; enabled = false;
-                if (!BridgeProtocol.IsAppUri(args.Uri) || !BridgeProtocol.Routes.Contains(new Uri(args.Uri).AbsolutePath)) args.Cancel = true;
+                if (!BridgeProtocol.IsAppUri(args.Uri) || !BridgeProtocol.IsRoute(new Uri(args.Uri).AbsolutePath)) args.Cancel = true;
             };
             core.FrameNavigationStarting += (_, args) => args.Cancel = true;
             core.NewWindowRequested += (_, args) =>

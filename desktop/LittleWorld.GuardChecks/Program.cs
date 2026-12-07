@@ -32,7 +32,10 @@ Check(BridgeProtocol.TryRead(BridgeProtocol.Origin + "/parents", "{\"version\":1
 command?.Dispose();
 foreach (var json in new[] { "{", "[]", "{\"version\":\"1\",\"type\":\"hello\"}", "{\"version\":2,\"type\":\"hello\"}", "{\"version\":1,\"type\":\"eval\"}" })
     Check(!BridgeProtocol.TryRead(BridgeProtocol.Origin,json,out _), "Malformed/unknown commands rejected");
-Check(BridgeProtocol.IsWorld(BridgeProtocol.Origin+"/play/animals"), "World recognized");
+foreach (var path in new[] { "/play/garden", "/play/animals", "/play/shapes", "/play/rhythm", "/play/a-future-world-2" })
+    Check(BridgeProtocol.IsWorld(BridgeProtocol.Origin+path) && BridgeProtocol.IsRoute(path), "World recognized: "+path);
+foreach (var path in new[] { "/play", "/play/", "/play/garden/extra", "/play/Garden", "/playground" })
+    Check(!BridgeProtocol.IsWorld(BridgeProtocol.Origin+path), "Not a world: "+path);
 Check(!BridgeProtocol.IsWorld(BridgeProtocol.Origin+"/parents"), "Parent panel cannot arm");
 // Model Windows' newest-first hook chain, including a utility which renews
 // its hook shortly after a foreground change. No real input is generated.

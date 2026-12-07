@@ -1,15 +1,19 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace LittleWorld;
 
 internal static class BridgeProtocol
 {
     internal const string Origin = "https://littleworld.invalid";
-    internal static readonly HashSet<string> Routes = ["/", "/index.html", "/play", "/play/garden", "/play/animals", "/play/shapes", "/parents"];
+    // Any /play/<id> page is a world, so a new world needs no host change. The bundled
+    // web app reports playing only for worlds it has registered.
+    private static bool IsWorldPath(string path) => Regex.IsMatch(path, @"^/play/[a-z0-9-]+\z");
+    internal static bool IsRoute(string path) => path is "/" or "/index.html" or "/play" or "/parents" || IsWorldPath(path);
     internal static bool IsAppUri(string source) => Uri.TryCreate(source, UriKind.Absolute, out var uri) &&
         uri.GetLeftPart(UriPartial.Authority) == Origin && uri.UserInfo.Length == 0;
     internal static bool IsWorld(string source) => IsAppUri(source) &&
-        new[] { "/play/garden", "/play/animals", "/play/shapes" }.Contains(new Uri(source).AbsolutePath);
+        IsWorldPath(new Uri(source).AbsolutePath);
 
     internal static bool TryRead(string source, string json, out JsonDocument? document)
     {

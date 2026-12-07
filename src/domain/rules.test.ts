@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { appendBounded, clampPoint, InputBudget, isPlayKey, isSinglePlayKey, LIMITS } from './rules'
+import {
+  appendBounded,
+  clampPoint,
+  InputBudget,
+  isPlayKey,
+  isSinglePlayKey,
+  LIMITS,
+  WORLDS,
+} from './rules'
 
 describe('shared input rules', () => {
   it('drops floods instead of building a backlog, then refills at the fixed rate', () => {
@@ -104,4 +112,9 @@ describe('shared input rules', () => {
       expect(isPlayKey({ ...base, key: 'F1', [flag]: true })).toBe(false)
     }
   })
+})
+
+it('keeps world ids in the form the Windows host recognizes', () => {
+  // desktop/LittleWorld.Windows/BridgeProtocol.cs arms the key guard on /play/<id>.
+  for (const world of WORLDS) expect(world.id).toMatch(/^[a-z0-9-]+$/)
 })
