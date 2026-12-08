@@ -76,8 +76,7 @@ export function Welcome() {
             onEntered={begin}
           />
           <Text variant="support" className="start-note">
-            <span className="note-dot" /> Made for ages 2–5 <span className="note-divider">·</span>{' '}
-            Best with you nearby
+            <span className="note-dot" /> Made for ages 2–5
           </Text>
         </div>
         <div className="hero-illustration">
