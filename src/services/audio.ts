@@ -17,6 +17,9 @@ const clipUrl = (id: CueId, language: NameLanguage) =>
 export type RhythmInstrument = 'marimba' | 'kalimba' | 'chimes'
 const CUES: CueId[] = [...FRIEND_IDS, ...SHAPE_CUE_IDS, 'garden', 'shape']
 type NoteVoice = { oscillators: OscillatorNode[]; remaining: number; envelope: GainNode }
+/** Makes one note about as loud as a spoken name. Five notes at once, the most allowed,
+ * still stay below clipping. */
+const NOTE_PEAK = 1.3
 const NOTE_TIMBRES: Record<
   RhythmInstrument,
   { duration: number; partials: { multiple: number; level: number; wave: OscillatorType }[] }
@@ -241,7 +244,7 @@ export class PlayAudio {
     const timbre = NOTE_TIMBRES[instrument]
     const envelope = context.createGain()
     envelope.gain.setValueAtTime(0.0001, now)
-    envelope.gain.exponentialRampToValueAtTime(0.32, now + 0.018)
+    envelope.gain.exponentialRampToValueAtTime(NOTE_PEAK, now + 0.018)
     envelope.gain.exponentialRampToValueAtTime(0.0001, now + timbre.duration)
     envelope.connect(output)
 
