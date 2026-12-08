@@ -12,7 +12,7 @@
 
 ## Owner review checklist for publishing a Windows build
 
-1. Complete the physical-keyboard acceptance matrix in [desktop README](../desktop/README.md), including Num Lock LED/state, both Windows keys, F1–F24, modifier/lock keys, and Avro F12 behavior on the supported Windows/WebView2 device. Automated hook tests and simulated WebView2 checks are not physical acceptance.
+1. Complete the physical-keyboard acceptance matrix in [desktop README](../desktop/README.md), including Num Lock LED/state, both Windows keys, F1–F24, modifier/lock keys, and Avro F12 behavior on the supported Windows/WebView2 device. Automated hook tests and simulated WebView2 checks are not physical acceptance. On 2026-12-08 the owner reported that key blocking works on their own PC; the full matrix has not been recorded.
 2. Install and launch Setup on a clean Windows x64 profile with WebView2 already present, then try the missing-runtime recovery instructions on a separate profile. Also launch the portable ZIP. Confirm screen-reader, high-contrast, display scaling, multi-monitor, shutdown/relaunch, and app-data behavior.
 3. Have caregivers review all animal clips and child-facing content; the spoken names now use the open-source Kokoro voice (Apache 2.0 weights; see the Kokoro notes in the asset inventory), so confirm that note, and replace the synthesized animal calls with real recordings whose redistribution rights are clear. Record final asset provenance and license notices.
 4. Decide the public distribution terms, publisher/support contact, privacy wording for the actual hosting provider/log retention, and the release channel. Code is MIT; artwork, audio and name are reserved (`LICENSE-ASSETS.md`). No publisher certificate is configured.

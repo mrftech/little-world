@@ -15,8 +15,8 @@ optional portable ZIP. The installer is the recommended download.
 ## Preview limits
 
 - This is an unsigned preview. Windows may show a publisher or reputation warning.
-- Kid Mode is not a device lock or a substitute for supervision. Physical
-  acceptance of the Windows system-key behavior is still in progress.
+- Kid Mode is not a device lock or a substitute for supervision. Key blocking
+  has been checked by hand on one Windows PC, not on every keyboard or key.
 - There is no automatic updater.
 - Animal audio and caregiver content review remain release gates.
 
