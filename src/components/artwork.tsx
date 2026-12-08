@@ -1,10 +1,9 @@
 import type { AnimalId, ShapeKind } from '../domain/rules'
 
-/** The app icon: keep in step with public/icon.svg. */
-export function BrandMark() {
+/** The bear's head and paws, in the 192 x 192 box of the app icon. */
+export function BearHead() {
   return (
-    <svg width="38" height="38" viewBox="0 0 192 192" aria-hidden="true">
-      <rect width="192" height="192" rx="42" fill="#bfdde4" />
+    <>
       <circle cx="58" cy="62" r="23" fill="#b9733f" />
       <circle cx="134" cy="62" r="23" fill="#b9733f" />
       <circle cx="58" cy="62" r="11" fill="#f2c9a0" />
@@ -23,9 +22,27 @@ export function BrandMark() {
         strokeWidth="4"
         strokeLinecap="round"
       />
-      <path d="M0 150Q96 122 192 150c0 23-19 42-42 42H42C19 192 0 173 0 150Z" fill="#5f8a63" />
+    </>
+  )
+}
+
+export function BearPaws() {
+  return (
+    <>
       <ellipse cx="58" cy="142" rx="17" ry="13" fill="#d9945a" />
       <ellipse cx="134" cy="142" rx="17" ry="13" fill="#d9945a" />
+    </>
+  )
+}
+
+/** The app icon: keep in step with public/icon.svg. */
+export function BrandMark() {
+  return (
+    <svg width="38" height="38" viewBox="0 0 192 192" aria-hidden="true">
+      <rect width="192" height="192" rx="42" fill="#bfdde4" />
+      <BearHead />
+      <path d="M0 150Q96 122 192 150c0 23-19 42-42 42H42C19 192 0 173 0 150Z" fill="#5f8a63" />
+      <BearPaws />
     </svg>
   )
 }
@@ -108,7 +125,7 @@ export function Plant({ variant = 0, color = '#e3a07d' }: { variant?: number; co
   )
 }
 
-function Butterfly({
+export function Butterfly({
   x,
   y,
   color = '#deaa72',
@@ -127,90 +144,6 @@ function Butterfly({
       />
       <path d="m0-2 2 20M0-2l-6-8M0-2l6-9" stroke="#5f6646" strokeWidth="2" strokeLinecap="round" />
     </g>
-  )
-}
-
-export function GardenArtwork({ compact = false }: { compact?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 620 490"
-      fill="none"
-      aria-hidden="true"
-      className={compact ? 'garden-art compact-art' : 'garden-art'}
-    >
-      <defs>
-        <clipPath id={compact ? 'garden-mini-clip' : 'garden-hero-clip'}>
-          <path d="M20 247C20 103 135 10 300 10s302 101 302 258v202H20Z" />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#${compact ? 'garden-mini-clip' : 'garden-hero-clip'})`}>
-        <path d="M20 247C20 103 135 10 300 10s302 101 302 258v202H20Z" fill="#e7eddd" />
-        <circle cx="451" cy="111" r="42" fill="#efd28b" />
-        <Face x={451} y={111} gap={12} />
-        <path
-          d="M450 54V43m44 33 9-6m-94 5-9-6m51 88v11m-55-44-11 4m116-5 11 3"
-          stroke="#dfbb71"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <path d="M82 103c7-20 35-16 39-1 24-8 33 14 22 22H65c-11-10-1-24 17-21Z" fill="#f9faf3" />
-        <path d="M273 59c8-15 26-13 32 0 21-7 30 9 24 17h-72c-8-8 0-20 16-17Z" fill="#f9faf3" />
-        <path d="M-21 341c99-108 242-131 373-31s253 53 302-10v196H-21Z" fill="#b7caa3" />
-        <path d="M-5 406c128-129 284-93 388-13 93 71 185 34 259-26v126H-5Z" fill="#83a274" />
-        <path d="M-20 470c140-49 252-25 344-3s214-1 309-35v77H-20Z" fill="#6b8c60" />
-        <path d="M208 471c0-33 26-60 64-82 44-27 38-63 4-76" stroke="#e7dfbd" strokeWidth="40" />
-        <g transform="translate(55 189) scale(1.55)">
-          <Plant color="#e3a07d" />
-        </g>
-        <g transform="translate(302 238) scale(1.2)">
-          <Plant variant={1} color="#e5bc69" />
-        </g>
-        <g transform="translate(414 286) scale(.87)">
-          <Plant variant={2} />
-        </g>
-        <g transform="translate(9 355) scale(.72)">
-          <Plant variant={1} color="#e0a2a1" />
-        </g>
-        <g transform="translate(494 362) scale(.7)">
-          <Plant color="#f1e6bd" />
-        </g>
-        <Butterfly x={330} y={179} rotate={-20} />
-        <Butterfly x={116} y={177} color="#d7aaad" rotate={14} />
-        <path
-          d="M301 198q-21 26 8 36t-19 36"
-          stroke="#b4bb9b"
-          strokeWidth="2"
-          strokeDasharray="3 7"
-          strokeLinecap="round"
-        />
-        {[
-          { x: 40, y: 452 },
-          { x: 373, y: 458 },
-          { x: 566, y: 390 },
-          { x: 287, y: 333 },
-        ].map(({ x, y }) => (
-          <g key={x} stroke="#dbe5c4" strokeWidth="2.5" strokeLinecap="round">
-            <path d={`M${x} ${y}v-12m0 12-7-8m7 8 7-7`} />
-          </g>
-        ))}
-      </g>
-      <path
-        d="m40 181-12-9m13 23-18 2m22-32-3-16"
-        stroke="#ba9769"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      {!compact && (
-        <>
-          <path
-            d="m570 258 10-10m-5 24h15m-24-39 1-13"
-            stroke="#ba9769"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </>
-      )}
-    </svg>
   )
 }
 
@@ -389,52 +322,4 @@ export function ShapeArtwork({
       {face && !ghost && <Face x={50} y={kind === 'triangle' ? 61 : 48} gap={13} />}
     </svg>
   )
-}
-
-export function WorldArtwork({ world }: { world: string }) {
-  if (world === 'garden') return <GardenArtwork compact />
-  if (world === 'rhythm')
-    return (
-      <div className="rhythm-preview" aria-hidden="true">
-        {[
-          '#d97757',
-          '#e2984a',
-          '#e6b345',
-          '#7ea882',
-          '#659eb5',
-          '#7e8bc4',
-          '#9b84b8',
-          '#c97b98',
-        ].map((color, index) => (
-          <span key={color} style={{ height: `${100 - index * 5.5}%`, backgroundColor: color }} />
-        ))}
-      </div>
-    )
-  if (world === 'animals')
-    return (
-      <div className="animal-preview">
-        <div className="preview-cow">
-          <AnimalArtwork animal="cow" />
-        </div>
-        <div className="preview-duck">
-          <AnimalArtwork animal="duck" />
-        </div>
-        <span className="preview-grass" />
-      </div>
-    )
-  if (world === 'shapes')
-    return (
-      <div className="shape-preview">
-        <div className="preview-triangle">
-          <ShapeArtwork kind="triangle" color="#93aa88" />
-        </div>
-        <div className="preview-square">
-          <ShapeArtwork kind="square" color="#d7b0a2" />
-        </div>
-        <div className="preview-circle">
-          <ShapeArtwork color="#e0bd68" face />
-        </div>
-      </div>
-    )
-  return null
 }

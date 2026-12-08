@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 import { usePlay } from './app/context'
-import { GardenArtwork, WorldArtwork } from './components/artwork'
+import { HeroArtwork, WorldArtwork } from './components/cover-artwork'
 
 import { Button } from './components/ui/button'
 import { ControlLabel } from './components/ui/control-label'
@@ -80,7 +80,7 @@ export function Welcome() {
           </Text>
         </div>
         <div className="hero-illustration">
-          <GardenArtwork />
+          <HeroArtwork />
         </div>
       </section>
       <section className="world-preview-section" aria-labelledby="preview-heading">
