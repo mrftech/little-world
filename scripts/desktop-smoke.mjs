@@ -51,7 +51,8 @@ try {
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`)
   process.stdout.write(`WebView2 connected after ${Date.now() - launchedAt} ms.\n`)
   const context = browser.contexts()[0]
-  await expect.poll(() => context.pages().length).toBeGreaterThan(0)
+  // The debug port answers before the window's page exists on a slow runner.
+  await expect.poll(() => context.pages().length, { timeout: 60000 }).toBeGreaterThan(0)
   page = context.pages()[0]
   await page.bringToFront()
   // CDP mouse holds do not own the OS pointer capture in a WebView2 host.
